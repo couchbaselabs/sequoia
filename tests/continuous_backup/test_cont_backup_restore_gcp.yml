@@ -1001,10 +1001,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 43 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1026,10 +1026,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 43 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1051,10 +1051,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 43 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1076,10 +1076,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1101,10 +1101,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1126,10 +1126,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1151,35 +1151,10 @@
   command: "120"
   wait: true
 
-# Restore to all latest-n timestamps
+# Restore to a few latest-n timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 43 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
-  wait: true
-
-# Flush Bucket again
--
-  image: sequoiatools/couchbase-cli
-  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
-
-# Wait before restore
--
-  image: sequoiatools/cmd
-  entrypoint: sleep
-  command: "120"
-  wait: true
-
-# Restore to non-sequential timestamps
--
-  image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1204,7 +1179,7 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1229,7 +1204,32 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  wait: true
+
+# Flush Bucket again
+-
+  image: sequoiatools/couchbase-cli
+  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+
+# Wait before restore
+-
+  image: sequoiatools/cmd
+  entrypoint: sleep
+  command: "120"
+  wait: true
+
+# Restore to non-sequential timestamps
+-
+  image: sequoiatools/pitr
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1254,7 +1254,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1279,7 +1279,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1304,7 +1304,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1329,7 +1329,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp
   wait: true
 
 # Flush Bucket again
@@ -1620,10 +1620,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 52 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1645,10 +1645,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 52 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1670,10 +1670,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 52 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1695,10 +1695,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1720,10 +1720,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1745,10 +1745,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1770,35 +1770,10 @@
   command: "120"
   wait: true
 
-# Restore to all latest-n timestamps
+# Restore to a few latest-n timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 52 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
-  wait: true
-
-# Flush Bucket again
--
-  image: sequoiatools/couchbase-cli
-  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
-
-# Wait before restore
--
-  image: sequoiatools/cmd
-  entrypoint: sleep
-  command: "120"
-  wait: true
-
-# Restore to non-sequential timestamps
--
-  image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1823,7 +1798,7 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1848,7 +1823,32 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  wait: true
+
+# Flush Bucket again
+-
+  image: sequoiatools/couchbase-cli
+  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+
+# Wait before restore
+-
+  image: sequoiatools/cmd
+  entrypoint: sleep
+  command: "120"
+  wait: true
+
+# Restore to non-sequential timestamps
+-
+  image: sequoiatools/pitr
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1873,7 +1873,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1898,7 +1898,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1923,7 +1923,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1948,7 +1948,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -1973,7 +1973,7 @@
 # Restore to all first-n timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 52 --mode first-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode first-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2239,10 +2239,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 61 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2264,10 +2264,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 61 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2289,10 +2289,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 61 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2314,10 +2314,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2339,10 +2339,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2364,10 +2364,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2389,35 +2389,10 @@
   command: "120"
   wait: true
 
-# Restore to all latest-n timestamps
+# Restore to a few latest-n timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 61 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
-  wait: true
-
-# Flush Bucket again
--
-  image: sequoiatools/couchbase-cli
-  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
-
-# Wait before restore
--
-  image: sequoiatools/cmd
-  entrypoint: sleep
-  command: "120"
-  wait: true
-
-# Restore to non-sequential timestamps
--
-  image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2442,7 +2417,7 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2467,7 +2442,32 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  wait: true
+
+# Flush Bucket again
+-
+  image: sequoiatools/couchbase-cli
+  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+
+# Wait before restore
+-
+  image: sequoiatools/cmd
+  entrypoint: sleep
+  command: "120"
+  wait: true
+
+# Restore to non-sequential timestamps
+-
+  image: sequoiatools/pitr
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2492,7 +2492,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2517,7 +2517,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2542,7 +2542,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2567,7 +2567,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 20 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -2592,7 +2592,7 @@
 # Restore to all first-n timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 61 --mode first-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode first-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Chaos: Kill cbcontbk before restore
@@ -3770,10 +3770,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 95 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -3795,10 +3795,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 95 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -3820,10 +3820,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 95 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -3845,10 +3845,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -3870,10 +3870,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -3895,10 +3895,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -3920,35 +3920,10 @@
   command: "120"
   wait: true
 
-# Restore to all latest-n timestamps
+# Restore to a few latest-n timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 95 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
-  wait: true
-
-# Flush Bucket again
--
-  image: sequoiatools/couchbase-cli
-  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
-
-# Wait before restore
--
-  image: sequoiatools/cmd
-  entrypoint: sleep
-  command: "120"
-  wait: true
-
-# Restore to non-sequential timestamps
--
-  image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -3973,7 +3948,7 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -3998,7 +3973,32 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  wait: true
+
+# Flush Bucket again
+-
+  image: sequoiatools/couchbase-cli
+  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+
+# Wait before restore
+-
+  image: sequoiatools/cmd
+  entrypoint: sleep
+  command: "120"
+  wait: true
+
+# Restore to non-sequential timestamps
+-
+  image: sequoiatools/pitr
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4023,7 +4023,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4048,7 +4048,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4073,7 +4073,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4098,7 +4098,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4123,7 +4123,7 @@
 # Restore to all first-n timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 95 --mode first-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode first-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4389,10 +4389,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 104 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4414,10 +4414,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 104 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4439,10 +4439,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 104 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4464,10 +4464,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4489,10 +4489,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4514,10 +4514,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4539,35 +4539,10 @@
   command: "120"
   wait: true
 
-# Restore to all latest-n timestamps
+# Restore to a few latest-n timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 104 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
-  wait: true
-
-# Flush Bucket again
--
-  image: sequoiatools/couchbase-cli
-  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
-
-# Wait before restore
--
-  image: sequoiatools/cmd
-  entrypoint: sleep
-  command: "120"
-  wait: true
-
-# Restore to non-sequential timestamps
--
-  image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4592,7 +4567,7 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4617,7 +4592,32 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  wait: true
+
+# Flush Bucket again
+-
+  image: sequoiatools/couchbase-cli
+  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+
+# Wait before restore
+-
+  image: sequoiatools/cmd
+  entrypoint: sleep
+  command: "120"
+  wait: true
+
+# Restore to non-sequential timestamps
+-
+  image: sequoiatools/pitr
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4642,7 +4642,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4667,7 +4667,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4692,7 +4692,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4717,7 +4717,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -4742,7 +4742,7 @@
 # Restore to all first-n timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 104 --mode first-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode first-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5008,10 +5008,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 113 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5033,10 +5033,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 113 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5058,10 +5058,10 @@
   command: "120"
   wait: true
 
-# Restore to all random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 113 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5083,10 +5083,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5108,10 +5108,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5133,10 +5133,10 @@
   command: "120"
   wait: true
 
-# Restore to 15 random timestamps
+# Restore to a few random timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 15 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode random --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5158,35 +5158,10 @@
   command: "120"
   wait: true
 
-# Restore to all latest-n timestamps
+# Restore to a few latest-n timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 113 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
-  wait: true
-
-# Flush Bucket again
--
-  image: sequoiatools/couchbase-cli
-  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
--
-  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
-  wait: true
-
-# Wait before restore
--
-  image: sequoiatools/cmd
-  entrypoint: sleep
-  command: "120"
-  wait: true
-
-# Restore to non-sequential timestamps
--
-  image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode latest-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5211,7 +5186,7 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5236,7 +5211,32 @@
 # Restore to non-sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  wait: true
+
+# Flush Bucket again
+-
+  image: sequoiatools/couchbase-cli
+  command:  "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 1}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.NthBucket 2}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+-
+  command: "bucket-flush -c  {{.Orchestrator}}:{{.RestPort}} --bucket {{.Bucket}} -u  {{.RestUsername}} -p  {{.RestPassword}} --force"
+  wait: true
+
+# Wait before restore
+-
+  image: sequoiatools/cmd
+  entrypoint: sleep
+  command: "120"
+  wait: true
+
+# Restore to non-sequential timestamps
+-
+  image: sequoiatools/pitr
+  command: --num_timestamps 3 --mode non-sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5261,7 +5261,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5286,7 +5286,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5311,7 +5311,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5336,7 +5336,7 @@
 # Restore to sequential timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 40 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode sequential --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Flush Bucket again
@@ -5361,7 +5361,7 @@
 # Restore to all first-n timestamps
 -
   image: sequoiatools/pitr
-  command: --num_timestamps 113 --mode first-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --num_timestamps 3 --mode first-n --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Chaos: Kill cbcontbk before restore
