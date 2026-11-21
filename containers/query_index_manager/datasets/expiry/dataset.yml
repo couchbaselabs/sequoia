@@ -1,0 +1,15 @@
+# PolymorphicDoc with a TTL on part of the documents, on bucket6: the indexes must drop the expired documents.
+# Loaded with magmaloader --expiry_mode true --percentage_expiry P --max_ttl S --scope exp --collection docs.
+# expiry_check waits until every TTL has passed, then oracle_check in place must converge: each covered index
+# scan (which does not fetch the document) returns what the same query through #primary returns (which
+# fetches it, and KV no longer returns an expired document). No workload or KV churn runs on it.
+name: expiry
+scope: exp
+keyspaces:
+  docs: docs
+default_keyspace: docs
+# wait_for_docs checks a sample of each keyspace for these top-level fields (fails on the wrong document template)
+doc_fields:
+  docs: [_type]
+oracle:
+  in_place: true

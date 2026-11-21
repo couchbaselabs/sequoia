@@ -1,0 +1,20 @@
+# Vector index variety (as test_gsi_totoro.yml exercises it), on bucket5's never-mutated data. None of these
+# indexes is scored for recall (recall needs specific quantization / nprobe, kept to the recall indexes of
+# datasets/hybrid and bhive_large); they are built, queried in the workload with USE INDEX (plan checked on every
+# execution), moved by every topology step, item-counted, backed up and restored like the rest.
+#   docs    MS MARCO hybrid docs 0..100k (dense `embedding`, sparse `sparse`, scalars): other quantizations
+#           (RaBitQ, PQ8x8, PQ64x8, SQ4) and distances (DOT, L2, EUCLIDEAN_SQUARED, COSINE), sparse IVF1000
+#   b64     the same docs with base64-encoded vectors (magmaloader --base64 true): DECODE_VECTOR(embedding, false)
+#   xattr   SIFT vectors in the `vectors` extended attribute (sequoiatools/siftloader --xattrs true)
+name: vector_variety
+scope: var
+keyspaces:
+  docs: docs
+  b64: b64
+  xattr: xattr
+default_keyspace: docs
+# wait_for_docs checks a sample of each keyspace for these top-level fields (fails on the wrong document template)
+doc_fields:
+  docs: [embedding, sparse, size]
+  b64: [embedding, size]
+  xattr: [_type]

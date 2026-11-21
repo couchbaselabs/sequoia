@@ -1,0 +1,21 @@
+# PolymorphicDoc in three collections of one scope on bucket6, with the poly_multi indexes and a primary
+# index on each: the target of the drop/recreate steps (a collection and the whole scope dropped during a
+# rebalance, the bucket dropped and recreated). No workload, KV churn or DDL churn runs on it, so dropping it
+# fails nothing else; the steps check it themselves (indexes gone after the drop, then plans and the oracle
+# after it is recreated). Load each collection with magmaloader --doc_template PolymorphicDoc --scope life
+# --collection cN (PolymorphicDoc values follow the key, so every collection holds the same documents).
+name: lifecycle
+scope: life
+keyspaces:
+  c0: c0
+  c1: c1
+  c2: c2
+default_keyspace: c0
+# wait_for_docs checks a sample of each keyspace for these top-level fields (fails on the wrong document template)
+doc_fields:
+  c0: [_type]
+  c1: [_type]
+  c2: [_type]
+# oracle_check in place: every query on each collection, against the same query through #primary there
+oracle:
+  in_place: true

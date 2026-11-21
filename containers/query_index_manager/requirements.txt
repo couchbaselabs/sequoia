@@ -1,0 +1,4 @@
+requests==2.32.3
+PyYAML==6.0.2
+paramiko==3.4.0
+numpy==2.1.3

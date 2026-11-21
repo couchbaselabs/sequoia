@@ -1,0 +1,35 @@
+# The large dense vector bucket: siftBigANN documents (128-d embedding + shoes scalars) with Hyperscale/BHIVE
+# (partitioned, with INCLUDE) and composite vector indexes, all with a replica, under vector update churn.
+#
+# Loads (magmaloader --sift_path /root/bigann/, volume /data/bigann/:/root/bigann). siftBigANN picks the
+# scalars from the whole load range, so the collection is loaded in three ranges:
+#   --start 0       --end 1000000   size 5, color Green, brand Nike
+#   --start 1000000 --end 2000000   size 6, color Green, brand Nike
+#   --start 2000000 --end 5000000   size 7, color Red,   brand Nike
+#   (country USA, category Shoes, type Casual everywhere)
+# Mutations (--mutations_mode) rewrite the vectors, and their scalars become those of the first range.
+name: bhive_large
+scope: big
+keyspaces:
+  vec: vec
+default_keyspace: vec
+# wait_for_docs checks a sample of each keyspace for these top-level fields (fails on the wrong document template)
+doc_fields:
+  vec: [embedding, size]
+
+# ryw_probe (kind vector) writes documents with a random embedding into vec and asks for the nearest neighbours of that
+# very vector with request_plus through each vector index in turn: the key must be among the top_k. The scalars put
+# the document into every index (the first load range: size 5, Green, Nike, USA, Shoes, Casual). index: the indexes the
+# plan may scan.
+ryw:
+  keyspace: vec
+  kind: vector
+  dim: 128
+  nprobe: 20
+  top_k: 10
+  fields: {size: 5, color: Green, brand: Nike, country: USA, category: Shoes, type: Casual}
+  reads:
+    - {index: [cvi_big_size], where: "d.size = 5"}
+    - {index: [cvi_big_color_part], where: "d.color = \"Green\""}
+    - {index: [bhive_big_include], where: "d.country = \"USA\""}
+    - {index: [bhive_big_part, bhive_big_include], where: ""}

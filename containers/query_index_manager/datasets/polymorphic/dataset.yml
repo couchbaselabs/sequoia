@@ -1,0 +1,34 @@
+# PolymorphicDoc dataset (DocLoader utils.val.PolymorphicDoc): six document shapes in one collection,
+# told apart by the _type field. Load with magmaloader --doc_template PolymorphicDoc.
+#
+# In test_gsi_polymorphic.yml this is the big plasma-only bucket: millions of documents, insert/update/delete
+# churn on random keys, ~20 secondary indexes with a replica (a primary index only on the oracle collection).
+name: polymorphic
+scope: poly
+keyspaces:
+  mixed: mixed     # loaded, churned and queried
+  oracle: oracle   # loaded once, never mutated: reference for oracle_check
+  large: large     # 50M documents, loaded once, never mutated: IN-list volume (only the indexes those queries use)
+  checkpoints: checkpoints  # read-your-writes probe target: written by ryw_probe only, one small index
+  churn: churn     # 50K documents, mutated: the only keyspace ddl_churn and index_lifecycle touch (small on purpose:
+                   # a build ends in seconds, so ddl_control pauses quickly and no rebalance meets a running build)
+default_keyspace: mixed
+# wait_for_docs checks a sample of each keyspace for these top-level fields (fails on the wrong document template)
+doc_fields:
+  mixed: [_type]
+  oracle: [_type]
+  large: [_type]
+  checkpoints: [_type]
+  churn: [_type]
+
+# oracle_check runs the queries of keyspace "mirrors" on "keyspace", once through the secondary indexes and
+# once through the primary index, and the results must match
+oracle:
+  keyspace: oracle
+  mirrors: mixed
+
+# ryw_probe writes here and reads its own writes back with request_plus through idx_ckpt_key (the probe's own
+# collection: its documents stay out of the data and oracle collections)
+ryw:
+  keyspace: checkpoints
+  index: idx_ckpt_key

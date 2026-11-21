@@ -1,0 +1,39 @@
+# {ks} keyspace, {with} WITH clause (defer_build, num_replica and the entry's own "with" keys).
+# 3 BHIVE + 4 composite vector indexes, as test_gsi_totoro.yml builds on its 50M shoes buckets (this test loads 25M)
+# (BHIVE IVF1000,SQ8 with 8 partitions; composite IVF,SQ8; L2).
+default_keyspaces: [docs]
+
+indexes:
+  # ---- BHIVE
+  - name: bhive_shoes_part
+    kind: bhive_partitioned
+    ddl: CREATE VECTOR INDEX bhive_shoes_part ON {ks}(embedding VECTOR) PARTITION BY HASH(META().id) {with}
+    with: {dimension: 128, description: "IVF1000,SQ8", similarity: L2_SQUARED, num_partition: 8}
+  - name: bhive_shoes_include
+    kind: bhive_include
+    ddl: CREATE VECTOR INDEX bhive_shoes_include ON {ks}(embedding VECTOR) INCLUDE (size, color, brand) {with}
+    with: {dimension: 128, description: "IVF1000,SQ8", similarity: L2_SQUARED}
+  - name: bhive_shoes_include_part
+    kind: bhive_include_partitioned
+    ddl: CREATE VECTOR INDEX bhive_shoes_include_part ON {ks}(embedding VECTOR) INCLUDE (country, category) PARTITION BY HASH(META().id) {with}
+    with: {dimension: 128, description: "IVF1000,SQ8", similarity: L2_SQUARED, num_partition: 8}
+  # ---- composite
+  - name: cvi_shoes_size
+    kind: composite_dense
+    ddl: CREATE INDEX cvi_shoes_size ON {ks}(size, embedding VECTOR) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+  - name: cvi_shoes_color
+    kind: composite_dense
+    ddl: CREATE INDEX cvi_shoes_color ON {ks}(color, embedding VECTOR) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+  - name: cvi_shoes_brand_part
+    kind: composite_dense_partitioned
+    ddl: CREATE INDEX cvi_shoes_brand_part ON {ks}(brand, embedding VECTOR) PARTITION BY HASH(META().id) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+  - name: cvi_shoes_size_color
+    kind: composite_dense
+    ddl: CREATE INDEX cvi_shoes_size_color ON {ks}(size, color, embedding VECTOR) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+
+primary: []
+# no ddl_churn / lifecycle: constant workload only

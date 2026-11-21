@@ -1,0 +1,53 @@
+# {ks} keyspace, {with} WITH clause (defer_build, num_replica and the entry's own "with" keys).
+default_keyspaces: [vec]
+
+indexes:
+  - name: ix_big_scalar
+    kind: scalar
+    ddl: CREATE INDEX ix_big_scalar ON {ks}(size, color, brand) {with}
+  - name: cvi_big_size
+    kind: composite_dense
+    ddl: CREATE INDEX cvi_big_size ON {ks}(size, embedding VECTOR) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+  - name: cvi_big_color_part
+    kind: composite_dense_partitioned
+    ddl: CREATE INDEX cvi_big_color_part ON {ks}(color, embedding VECTOR) PARTITION BY HASH(META().id) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+  - name: bhive_big_include
+    kind: bhive_include
+    ddl: CREATE VECTOR INDEX bhive_big_include ON {ks}(embedding VECTOR) INCLUDE (country, category) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+  - name: bhive_big_part
+    kind: bhive_partitioned
+    ddl: CREATE VECTOR INDEX bhive_big_part ON {ks}(embedding VECTOR) PARTITION BY HASH(META().id) {with}
+    # recall index: totoro's recall-validated BHIVE settings (IVF1000,SQ8, 8 partitions)
+    with: {dimension: 128, description: "IVF1000,SQ8", similarity: L2_SQUARED, num_partition: 8}
+
+primary: []
+
+ddl_churn:
+  - op: create_drop
+    keyspace: vec
+    ddl: CREATE VECTOR INDEX {name} ON {ks}(embedding VECTOR) INCLUDE (size) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED, train_list: 20000}
+  - op: alter_replica
+    keyspace: vec
+    index: ix_big_scalar
+    counts: [1, 2]
+  - op: update_statistics
+    keyspace: vec
+
+# -a index_lifecycle (see datasets/hybrid/indexes.yml). Not used by test_gsi_polymorphic.yml: bucket4 is flushed and
+# compared, so its indexes stay as created.
+lifecycle:
+  - kind: plasma
+    keyspaces: [vec]
+    ddl: CREATE INDEX {name} ON {ks}(size, color, brand) {with}
+  - kind: bhive
+    keyspaces: [vec]
+    ddl: CREATE VECTOR INDEX {name} ON {ks}(embedding VECTOR) INCLUDE (size) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED, train_list: 20000}
+  - kind: bhive
+    keyspaces: [vec]
+    ddl: CREATE VECTOR INDEX {name} ON {ks}(embedding VECTOR) PARTITION BY HASH(META().id) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED, train_list: 20000, num_partition: 4}

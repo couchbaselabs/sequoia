@@ -1,0 +1,29 @@
+# Every case names `rows` [lo, hi): the base rows its ground truth covers, i.e. the rows its filter selects
+# (DocLoader gives each worker range the scalars of the step range it starts in, and splits workers at the step
+# boundaries, so a filter selects whole ranges). recall_check first counts what the filter selects
+# (`count_where`, or the whole collection) and fails the case if that is not hi - lo documents.
+# Recall is scored on one BHIVE and one composite index only, configured the way test_gsi_totoro.yml validates
+# recall (quantization, partitions, nprobe); the other vector indexes run in the workload but are not scored.
+# recall_check: exact ground truth only fits bucket4 while its vectors are the loaded BigANN rows (before the KV
+# churn starts, and right after the step-15 reload). Keys test_docs-<row>; the id field is the bigann_base row.
+# Each case runs --recall_queries query vectors (same rows every time, so labels compare) and scores
+# recall@k = |ground truth top k ∩ result ids| / k. Filters select exactly the rows a ground-truth file covers
+# (the loader gives each load range its own scalars: size 5 = rows 0..1M, Green = rows 0..2M, USA = all 5M).
+query_file: /gnd/bigann_query.bvecs     # 10000 queries, 128-d uint8
+k: 100
+nprobe: 50                 # unfiltered: totoro's filter-ratio rule gives 50
+cases:
+  - id: bhive_part_all
+    rows: [0, 5000000]
+    groundtruth: /gnd/idx_5M.ivecs
+    stmt: >-
+      SELECT d.id FROM {ks} AS d USE INDEX (bhive_big_part USING GSI)
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $qvec, "L2_SQUARED", $nprobe) LIMIT 100
+  - id: composite_size5
+    rows: [0, 1000000]
+    nprobe: 107                # filter ratio 1M / 5M = 0.2 (totoro calculate_nprobe)
+    count_where: d.size = 5
+    groundtruth: /gnd/idx_1M.ivecs
+    stmt: >-
+      SELECT d.id FROM {ks} AS d USE INDEX (cvi_big_size USING GSI) WHERE d.size = 5
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $qvec, "L2_SQUARED", $nprobe) LIMIT 100

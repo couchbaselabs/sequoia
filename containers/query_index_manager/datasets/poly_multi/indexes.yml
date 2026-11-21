@@ -1,0 +1,56 @@
+# The same plasma indexes as datasets/polymorphic on every collection (see that file for what each one covers).
+default_keyspaces: [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+
+indexes:
+  - name: ix_txn_store_start
+    kind: scalar_leaf_value_partitioned
+    ddl: >-
+      CREATE INDEX ix_txn_store_start ON {ks}(storeId, `Transaction`.StartDateTime._value, `Transaction`.Total._value) PARTITION BY HASH(META().id) WHERE _type = "transaction" {with}
+  - name: ix_prof_email_lower
+    kind: functional_lower_covering
+    ddl: >-
+      CREATE INDEX ix_prof_email_lower ON {ks}(LOWER(userEmail), lastName, firstName) WHERE _type = "profile" {with}
+  - name: ix_media_case_live
+    kind: partial_boolean
+    ddl: >-
+      CREATE INDEX ix_media_case_live ON {ks}(caseId, libraryLabel) WHERE _type = "media_element" AND deleted = false {with}
+  - name: ix_mob_sequence
+    kind: big_integer
+    ddl: >-
+      CREATE INDEX ix_mob_sequence ON {ks}(syncInfo.sequence) WHERE _type = "mobile" {with}
+  - name: ix_cat_brand_missing
+    kind: include_missing
+    ddl: >-
+      CREATE INDEX ix_cat_brand_missing ON {ks}(brand INCLUDE MISSING, category) WHERE _type = "catalogItem" {with}
+
+primary: []
+
+ddl_churn:
+  - op: create_drop
+    keyspace: c3
+    ddl: CREATE INDEX {name} ON {ks}(storeId, BusinessUnit.UnitID._value) WHERE _type = "transaction" {with}
+  - op: create_drop
+    keyspace: c7
+    ddl: CREATE INDEX {name} ON {ks}(DISTINCT ARRAY p FOR p IN phoneNumbers END) WHERE _type = "profile" {with}
+  - op: alter_replica
+    keyspace: c1
+    index: ix_mob_sequence
+    counts: [1, 2]
+  - op: update_statistics
+    keyspace: c0
+
+# -a index_lifecycle (see datasets/hybrid/indexes.yml): plasma only, spread over the ten collections.
+lifecycle:
+  - kind: plasma
+    keyspaces: [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+    ddl: CREATE INDEX {name} ON {ks}(storeId, BusinessUnit.UnitID._value) WHERE _type = "transaction" {with}
+  - kind: plasma
+    keyspaces: [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+    ddl: >-
+      CREATE INDEX {name} ON {ks}(DISTINCT ARRAY p FOR p IN phoneNumbers END)
+      PARTITION BY HASH(META().id) WHERE _type = "profile" {with}
+  # not LOWER(userEmail) first: that is ix_prof_email_lower again, prof_email_lower could be planned on it on any
+  # collection, and the lane's drops / ALTERs / builds would fail those queries (0-error limit; run 857 on bucket2)
+  - kind: plasma
+    keyspaces: [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+    ddl: CREATE INDEX {name} ON {ks}(lastName, firstName, LOWER(userEmail)) WHERE _type = "profile" {with}

@@ -181,10 +181,22 @@ class MagmaLoader:
             self.log.error("--delete_mode only works with the regular loader: drop --sift_path / --msmarco_mode")
             exit(1)
         if self.rr is None:
-            if self.msmarco_mode and self.vec_file_path:
-                self.load_msmarco_data(bucket_name=self.bucket_name, mutations_mode=self.mutations_mode)
-            elif self.sift_path:
-                self.load_sift_data(bucket_name=self.bucket_name, mutations_mode=self.mutations_mode)
+            if (self.msmarco_mode and self.vec_file_path) or self.sift_path:
+                # The SIFT and MS MARCO loaders make one pass over start..end. With --mutations_mode they keep
+                # making passes until --mutations_timeout, each pass with the next vector offset (-mutate) so
+                # every pass really changes the vectors.
+                loader = self.load_msmarco_data if (self.msmarco_mode and self.vec_file_path) else self.load_sift_data
+                start_time, mutation_pass = time.time(), 0
+                while True:
+                    mutation_pass += 1
+                    loader(bucket_name=self.bucket_name, mutations_mode=self.mutations_mode,
+                           mutation_pass=mutation_pass)
+                    if not self.mutations_mode or self.sift_reload:
+                        break
+                    if time.time() - start_time >= self.mutations_timeout:
+                        self.log.info(f"Mutations timeout of {self.mutations_timeout} seconds reached "
+                                      f"after {mutation_pass} pass(es)")
+                        break
             else:
                 start_time = time.time()
                 while True:
@@ -439,7 +451,7 @@ class MagmaLoader:
                     self.log.error(f"Command execution failed: {e}")
                     raise e
 
-    def load_sift_data(self, random_key_prefix=False, bucket_name="default", mutations_mode=False):
+    def load_sift_data(self, random_key_prefix=False, bucket_name="default", mutations_mode=False, mutation_pass=1):
         self.bucket_name = bucket_name
         if random_key_prefix:
             self.key_prefix = ''.join(random.choices(ascii_letters + digits, k=10))
@@ -474,14 +486,14 @@ class MagmaLoader:
                           f"-create_s 0 -create_e 0 -update_s {self.start} -update_e {self.end} -cr 0 -up 100 -dl 0 " \
                           f"-scope {scope} -collection {coll} -p 11207 " \
                           f"-workers 1 -ops {self.ops_rate} -valueType siftBigANN "\
-                          f"-baseVectorsFilePath {self.sift_path} -mutate 5"
+                          f"-baseVectorsFilePath {self.sift_path} -mutate {4 + mutation_pass}"
                 self.log.info("Will run this {}".format(command))
                 proc = subprocess.Popen(command, stdout=subprocess.PIPE, shell=True)
                 out = proc.communicate()
                 if proc.returncode != 0:
                     raise Exception("Exception in magma loader to {}".format(out))
 
-    def load_msmarco_data(self, random_key_prefix=False, bucket_name="default", mutations_mode=False):
+    def load_msmarco_data(self, random_key_prefix=False, bucket_name="default", mutations_mode=False, mutation_pass=1):
         """
         Load MSMARCO documents with sparse and/or dense (SIFT) embeddings via
         the MSMARCOLoader Java class. Uses two different classpaths:
@@ -512,7 +524,7 @@ class MagmaLoader:
                     ops_flag = f"-cr 100 -create_s {self.start} -create_e {self.end}"
                 else:
                     classpath = "../classes:lib/*"
-                    ops_flag = f"-up 100 -update_s {self.start} -update_e {self.end} -mutate {self.mutate}"
+                    ops_flag = f"-up 100 -update_s {self.start} -update_e {self.end} -mutate {self.mutate + mutation_pass}"
 
                 # SharedClusterManager enables the TLS SDK environment only when
                 # the memcached port is 11207; use it so --tls true reaches Capella.
@@ -530,6 +542,9 @@ class MagmaLoader:
                 if has_dense:
                     command += f"-valueType MSMARCOSiftEmbeddingProduct " \
                         f"-siftFilePath {self.sift_file_path}"
+                    if self.base64:
+                        # --base64 true: the dense and sparse vectors are written base64-encoded (DocLoader Product2)
+                        command += " -base64 true"
 
                 self.log.info("Will run this {}".format(command))
                 proc = subprocess.Popen(command, stdout=subprocess.PIPE, shell=True)

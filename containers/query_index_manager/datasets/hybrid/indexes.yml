@@ -1,0 +1,154 @@
+# {ks} keyspace, {with} WITH clause (defer_build, num_replica and the entry's own "with" keys).
+# Every index names its keyspaces (no default_keyspaces).
+indexes:
+  # ---------------- checkpoints: small plasma indexes read with request_plus right after a write
+  - name: idx_ckpt_key
+    kind: meta_id
+    keyspaces: [checkpoints]
+    ddl: CREATE INDEX idx_ckpt_key ON {ks}(META().id) {with}
+  - name: idx_ckpt_conv
+    kind: functional_desc_order
+    keyspaces: [checkpoints]
+    ddl: >-
+      CREATE INDEX idx_ckpt_conv ON {ks}(LOWER(userEmail), STR_TO_MILLIS(lastSeen) DESC, lastName DESC)
+      WHERE _type = "profile" {with}
+  - name: idx_ckpt_txn
+    kind: array_of_object
+    keyspaces: [checkpoints]
+    ddl: >-
+      CREATE INDEX idx_ckpt_txn ON {ks}(DISTINCT ARRAY li.itemId FOR li IN `Transaction`.RetailTransaction.LineItem END)
+      WHERE _type = "transaction" {with}
+
+  # ---------------- docs: every index type on the same hybrid documents
+  - name: ix_hyb_scalar
+    kind: scalar
+    keyspaces: [docs]
+    ddl: CREATE INDEX ix_hyb_scalar ON {ks}(size, type, category) {with}
+  - name: cvi_hyb_dense
+    kind: composite_dense
+    keyspaces: [docs]
+    ddl: CREATE INDEX cvi_hyb_dense ON {ks}(size, embedding VECTOR) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+  - name: cvi_hyb_dense_part
+    kind: composite_dense_partitioned
+    keyspaces: [docs]
+    ddl: CREATE INDEX cvi_hyb_dense_part ON {ks}(type, embedding VECTOR) PARTITION BY HASH(META().id) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+  - name: svi_hyb_sparse
+    kind: composite_sparse
+    keyspaces: [docs]
+    ddl: CREATE INDEX svi_hyb_sparse ON {ks}(size, sparse SPARSE VECTOR) {with}
+    with: {description: IVF, similarity: DOT}
+  - name: bhive_hyb_dense
+    kind: bhive_dense_include
+    keyspaces: [docs]
+    ddl: CREATE VECTOR INDEX bhive_hyb_dense ON {ks}(embedding VECTOR) INCLUDE (country, review) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+  - name: bhive_hyb_dense_part
+    kind: bhive_dense_partitioned
+    keyspaces: [docs]
+    ddl: CREATE VECTOR INDEX bhive_hyb_dense_part ON {ks}(embedding VECTOR) PARTITION BY HASH(META().id) {with}
+    # recall index: totoro's recall-validated BHIVE settings (IVF1000,SQ8, 8 partitions)
+    with: {dimension: 128, description: "IVF1000,SQ8", similarity: L2_SQUARED, num_partition: 8}
+  - name: bhive_hyb_sparse
+    kind: bhive_sparse_include
+    keyspaces: [docs]
+    ddl: >-
+      CREATE VECTOR INDEX bhive_hyb_sparse ON {ks}(sparse SPARSE VECTOR) INCLUDE (category)
+      PARTITION BY HASH(META().id) {with}
+    # recall index: totoro's recall-validated sparse BHIVE settings (IVF1000, 8 partitions)
+    with: {description: IVF1000, similarity: DOT, num_partition: 8}
+
+  # ---------------- ddl: a steady index; ddl_churn adds and drops more here
+  - name: ix_ddl_type
+    kind: scalar
+    keyspaces: [ddl]
+    ddl: CREATE INDEX ix_ddl_type ON {ks}(_type, META().id) {with}
+
+  # ---------------- tlw: created non-deferred with train_list_wait on the empty collection
+  - name: bhive_tlw_dense
+    kind: bhive_train_list_wait
+    keyspaces: [tlw]
+    ddl: CREATE VECTOR INDEX bhive_tlw_dense ON {ks}(embedding VECTOR) INCLUDE (size) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED, train_list: 10000,
+           train_list_wait: true, defer_build: false}
+  - name: cvi_tlw_dense
+    kind: composite_train_list_wait
+    keyspaces: [tlw]
+    ddl: CREATE INDEX cvi_tlw_dense ON {ks}(type, embedding VECTOR) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED, train_list: 10000,
+           train_list_wait: true, defer_build: false}
+  - name: bhive_tlw_sparse
+    kind: bhive_sparse_train_list_wait
+    keyspaces: [tlw]
+    ddl: CREATE VECTOR INDEX bhive_tlw_sparse ON {ks}(sparse SPARSE VECTOR) {with}
+    with: {description: IVF256, similarity: DOT, train_list: 10000, train_list_wait: true, defer_build: false}
+  - name: svi_tlw_sparse
+    kind: composite_sparse_train_list_wait
+    keyspaces: [tlw]
+    ddl: CREATE INDEX svi_tlw_sparse ON {ks}(size, sparse SPARSE VECTOR) {with}
+    with: {description: IVF256, similarity: DOT, train_list: 10000, train_list_wait: true, defer_build: false}
+
+primary: []
+
+# Background DDL and index maintenance run by -a ddl_churn while everything else runs.
+ddl_churn:
+  - op: create_drop
+    keyspace: ddl
+    ddl: CREATE INDEX {name} ON {ks}(_type, storeId, `Transaction`.Total._value) PARTITION BY HASH(META().id) {with}
+  - op: create_drop
+    keyspace: ddl
+    ddl: >-
+      CREATE INDEX {name} ON {ks}(DISTINCT ARRAY (DISTINCT ARRAY t FOR t IN m.tags END) FOR m IN msg END)
+      WHERE _type = "profile" {with}
+  - op: create_drop
+    keyspace: churn
+    ddl: CREATE VECTOR INDEX {name} ON {ks}(embedding VECTOR) INCLUDE (size) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED, train_list: 20000}
+  - op: create_drop
+    keyspace: churn
+    ddl: CREATE INDEX {name} ON {ks}(type, sparse SPARSE VECTOR) {with}
+    with: {description: IVF, similarity: DOT, train_list: 20000}
+  - op: alter_replica
+    keyspace: ddl
+    index: ix_ddl_type
+    counts: [1, 2]
+  - op: update_statistics
+    keyspace: checkpoints
+
+# Random index lifecycle run by -a index_lifecycle (overlapping create / build / drop / ALTER replica threads; a drop
+# can hit an index that is deferred or building). kind: plasma | bhive | sparse (--lifecycle_kinds picks). Several
+# keyspaces per entry: one is chosen per create. replicas: [..] is the num_replica pool; ALTER removes a replica only
+# from an index with numReplica >= 2.
+lifecycle:
+  - kind: plasma
+    keyspaces: [churn]
+    ddl: CREATE INDEX {name} ON {ks}(size, type, category) {with}
+  - kind: plasma
+    keyspaces: [churn]
+    ddl: CREATE INDEX {name} ON {ks}(size, embedding VECTOR) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED, train_list: 20000}
+  # not on checkpoints: this index matches ckpt_conversations_ordered (request_plus, 0-error limit), the planner
+  # picks it, and the lane's drops / ALTERs / builds fail those queries (run 857: 1,028 failed scans on churn_lc_*
+  # indexes, "Index not found" / noHost; run 855 had the same errors folded into the topology windows)
+  - kind: plasma
+    keyspaces: [ddl]
+    ddl: >-
+      CREATE INDEX {name} ON {ks}(LOWER(userEmail), lastName) PARTITION BY HASH(META().id)
+      WHERE _type = "profile" {with}
+  - kind: bhive
+    keyspaces: [churn]
+    ddl: CREATE VECTOR INDEX {name} ON {ks}(embedding VECTOR) INCLUDE (size) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED, train_list: 20000}
+  - kind: bhive
+    keyspaces: [churn]
+    ddl: CREATE VECTOR INDEX {name} ON {ks}(embedding VECTOR) PARTITION BY HASH(META().id) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED, train_list: 20000, num_partition: 4}
+  - kind: sparse
+    keyspaces: [churn]
+    ddl: CREATE VECTOR INDEX {name} ON {ks}(sparse SPARSE VECTOR) INCLUDE (category) {with}
+    with: {description: IVF, similarity: DOT, train_list: 20000}
+  - kind: sparse
+    keyspaces: [churn]
+    ddl: CREATE INDEX {name} ON {ks}(type, sparse SPARSE VECTOR) {with}
+    with: {description: IVF, similarity: DOT, train_list: 20000}

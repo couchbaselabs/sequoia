@@ -1,0 +1,29 @@
+# The poly_multi indexes (see datasets/polymorphic for what each one covers), plus #primary for oracle_check.
+default_keyspaces: [c0, c1, c2]
+
+indexes:
+  - name: ix_txn_store_start
+    kind: scalar_leaf_value_partitioned
+    ddl: >-
+      CREATE INDEX ix_txn_store_start ON {ks}(storeId, `Transaction`.StartDateTime._value, `Transaction`.Total._value) PARTITION BY HASH(META().id) WHERE _type = "transaction" {with}
+  - name: ix_prof_email_lower
+    kind: functional_lower_covering
+    ddl: >-
+      CREATE INDEX ix_prof_email_lower ON {ks}(LOWER(userEmail), lastName, firstName) WHERE _type = "profile" {with}
+  - name: ix_media_case_live
+    kind: partial_boolean
+    ddl: >-
+      CREATE INDEX ix_media_case_live ON {ks}(caseId, libraryLabel) WHERE _type = "media_element" AND deleted = false {with}
+  - name: ix_mob_sequence
+    kind: big_integer
+    ddl: >-
+      CREATE INDEX ix_mob_sequence ON {ks}(syncInfo.sequence) WHERE _type = "mobile" {with}
+  - name: ix_cat_brand_missing
+    kind: include_missing
+    ddl: >-
+      CREATE INDEX ix_cat_brand_missing ON {ks}(brand INCLUDE MISSING, category) WHERE _type = "catalogItem" {with}
+
+primary: [c0, c1, c2]
+
+# no DDL churn: these keyspaces are dropped on purpose
+ddl_churn: []

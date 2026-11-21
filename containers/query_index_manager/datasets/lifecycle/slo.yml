@@ -1,0 +1,137 @@
+# Health limits for health_check. "default" applies everywhere; a profile (health_check --profile <name>)
+# overrides only the keys it sets. Counts are per checkpoint window (since the previous health_check).
+# Cluster-wide checks (indexer stats, monitor events, baseline) use the first --targets dataset's limits.
+default:
+  # ---- query workload
+  client_timeout_s: 60            # default query timeout; a query slower than this is a timeout, not a pass
+  slow_query_ms: 5000
+  max_slow_pct: 1.0
+  max_p95_ms: 2000                # per query id in the window (ids with fewer than 20 runs are skipped)
+  max_p99_ms: 10000               # the slow-scan tail
+  max_query_errors: 0
+  max_query_timeouts: 0
+  max_plan_violations: 0          # primary/sequential scan, unexpected index, lost covering or group pushdown
+  max_scan_report_errors: 0       # profile=timings executions whose GSI scans lack a valid #indexStats
+  min_queries_per_min: 30
+  max_query_stall_s: 120          # while observing: no query finished for this long
+  # ---- read-your-writes probe (request_plus right after a write)
+  ryw_timeout_s: 30
+  max_ryw_p99_ms: 5000
+  max_ryw_timeouts: 0
+  max_ryw_errors: 0
+  max_stale_reads: 0
+  # ---- background DDL
+  max_ddl_errors: 0
+  max_ddl_build_s: 1800
+  # ---- indexer
+  max_scan_timeouts: 0            # num_scan_timeouts delta per index
+  max_scan_errors: 0
+  max_avg_scan_latency_ms: 500
+  max_memory_pct: 100             # memory_used / memory_quota
+  max_non_storage_mem_pct: 60     # (memory_used - memory_used_storage) / memory_quota
+  max_rr_disagreement_pct: 40     # |avg_resident_percent - item-weighted index resident_percent|
+  max_replica_count_diff_pct: 0.5 # post_topology: replicas of an index may differ this much (KV churn)
+  max_item_count_diff_pct: 0.5    # post_topology: full index item count vs collection document count
+  require_indexer_active: true
+  require_indexes_ready: true
+  # ---- monitor (cluster wide, sampled every few seconds)
+  snapshot_stall_s: 30            # backlog > 0 and no new snapshot for this long = snapshot stall
+  tolerate_events: []             # monitor event types (and indexer_restart, slow_recovery_point, flush_blocked)
+                                  # reported as warnings, not failures
+  # ---- recovery after topology changes
+  drain_timeout_s: 1800
+  stall_window_s: 300
+  max_backlog_docs: 20000
+  ready_timeout_s: 1800
+  max_warmup_s: 180               # indexer.log Warmup -> Active, and indexes Ready again after a restart
+  # ---- recovery points (indexer.log "Created recovery point (took d)") and bucket flush waits (MB-75223)
+  max_bhive_recovery_point_s: 30  # a BHIVE recovery point holds its bucket's flush: no snapshots, request_plus waits
+  max_plasma_recovery_point_s: 120  # holds the node-wide persistence mutex, delaying every other recovery point
+  max_flush_wait_s: 30            # Timekeeper::flushMonitor "Waiting for flush to finish" (= request_plus timeout)
+  # ---- comparison with a captured baseline (same items and workload after a flush + reload)
+  max_size_per_item_ratio: 2.0    # index data_size / items_count, either direction
+  max_rr_drop_ratio: 3.0          # resident ratio may not fall by more than this factor
+  max_mem_growth_ratio: 1.3       # mean indexer memory_used growth while index data did not grow
+  # ---- query service memory (CBQE-9075 soak): query_memory checks and the monitor's query node events
+  max_query_mem_growth_ratio: 1.5  # mean memory.usage per query node vs the baseline it is checked against
+  query_mem_slack_mb: 256          # ... or the baseline plus this much, whichever is larger (small idle baselines)
+  max_query_mem_pct: 50            # monitor: memory.system of cbq-engine over this % of the node's RAM = event
+  max_p95_growth_ratio: 3.0       # per query p95 and per index avg scan latency
+  # ---- scan_snapshot --compare_to (same queries and parameters before and after a bucket flush + reload)
+  max_scan_latency_growth_ratio: 3.0   # per query median latency and per index avg scan latency
+  min_scan_latency_delta_ms: 50        # ignore growth smaller than this (fast queries jitter)
+  min_vector_result_overlap: 0.5       # share of nearest neighbours that must match (--compare_results)
+  graph_wait_s: 900                    # BHIVE graphs that existed before must be back within this
+  # ---- recall_check (recall.yml cases against ground truth)
+  min_mean_recall: 70                  # mean recall@k per case, %
+  low_recall: 70                       # a query under this recall@k (%) counts as low
+  max_low_recall_pct: 20               # at most this share of a case's queries may be low (query_manager smoke gate)
+  max_recall_drop: 10                  # --compare_to: a case's mean may fall at most this many points
+
+profiles:
+  during_rebalance:
+    max_p95_ms: 5000
+    max_slow_pct: 5.0
+    max_query_errors: 5
+    max_avg_scan_latency_ms: 2000
+    max_ryw_p99_ms: 10000
+    require_indexer_active: false
+    require_indexes_ready: false
+  failover:
+    max_query_errors: 20
+    max_ryw_errors: 20
+    max_p95_ms: 5000
+    max_slow_pct: 5.0
+    require_indexes_ready: false
+    require_indexer_active: false
+    tolerate_events: [stats_unreachable, indexer_not_active, indexer_restart, query_unreachable]
+  indexer_restart:
+    max_query_errors: 20
+    max_ryw_errors: 20
+    max_p95_ms: 5000
+    max_slow_pct: 5.0
+    max_avg_scan_latency_ms: 2000
+    tolerate_events: [stats_unreachable, indexer_not_active, indexer_restart]
+  # a process (indexer, projector, memcached, query) killed during a rebalance or on its own
+  rebalance_with_kill:
+    max_p95_ms: 5000
+    max_slow_pct: 5.0
+    max_query_errors: 20
+    max_ryw_errors: 20
+    max_avg_scan_latency_ms: 2000
+    max_ryw_p99_ms: 10000
+    require_indexer_active: false
+    require_indexes_ready: false
+    tolerate_events: [stats_unreachable, indexer_not_active, indexer_restart, query_unreachable]
+  process_kill:
+    max_query_errors: 50
+    max_ryw_errors: 50
+    max_p95_ms: 5000
+    max_slow_pct: 5.0
+    max_avg_scan_latency_ms: 2000
+    tolerate_events: [stats_unreachable, indexer_not_active, indexer_restart, query_restart, query_unreachable]
+  # bucket flush + reload: indexes roll back to 0 and rebuild under the workload
+  flush_reload:
+    max_query_errors: 50
+    max_ryw_errors: 50
+    max_stale_reads: 50
+    max_p95_ms: 10000
+    max_slow_pct: 20.0
+    max_avg_scan_latency_ms: 5000
+    min_queries_per_min: 0
+  # a data node's couchbase-server stopped and started under the full workload: queries on its vBuckets fail until
+  # it is back; this window is only judged loosely, wait_queries_recover and the next default window are strict
+  kv_restart:
+    max_query_errors: 1000000
+    max_query_timeouts: 1000000
+    max_ryw_errors: 1000000
+    max_ryw_timeouts: 1000000
+    max_ddl_errors: 1000
+    max_p95_ms: 60000
+    max_p99_ms: 120000
+    max_slow_pct: 100.0
+    min_queries_per_min: 0
+    require_indexer_active: false
+    require_indexes_ready: false
+    tolerate_events: [stats_unreachable, indexer_not_active, indexer_restart, snapshot_stall, scan_timeouts,
+                      scan_errors, query_unreachable]

@@ -1,0 +1,113 @@
+# A subset of datasets/polymorphic/queries.yml. "keyspaces" runs each query on one of the ten collections per
+# execution (validate_plans and scan_snapshot check every collection). Sampled parameters come from c0; on the
+# other collections they may match nothing, which still exercises the same scans.
+params:
+  store:
+    int:
+    - 1
+    - 499
+    fmt: S-%03d
+  window:
+    date_range:
+      start: '2025-01-01'
+      end: '2025-12-31'
+      span_days: 10
+  case:
+    int:
+    - 1
+    - 900
+    fmt: C%04d
+  category:
+    choice:
+    - beauty
+    - garden
+    - outdoor
+    - toys
+    - automotive
+    - sports
+    - books
+    - office
+  email:
+    sample: >-
+      SELECT RAW LOWER(d.userEmail) FROM {ks} AS d WHERE d._type = "profile" AND LOWER(d.userEmail) >= "a" LIMIT
+      1000
+    default:
+    - james.smith@example.com
+    - wagner.nancy3@corp.example.com
+    - martinez.rocio10@example.com
+    - xiaoming.r6@example.net
+    - pham.b13@mail.example.co.uk
+    - lferrari43@example.org
+    - watanabe.adaeze17@corp.example.com
+    keyspace: c0
+  sequence:
+    sample: >-
+      SELECT RAW d.syncInfo.sequence FROM {ks} AS d WHERE d._type = "mobile" AND d.syncInfo.sequence IS NOT NULL
+      LIMIT 1000
+    default:
+    - 6071280645339128833
+    - 5998816942772726785
+    - 8768075834381348865
+    - 3855022855886112257
+    keyspace: c0
+queries:
+- id: txn_store_window
+  weight: 10
+  stmt: >-
+    SELECT META(d).id, d.`Transaction`.Total._value AS total FROM {ks} AS d WHERE d._type = "transaction" AND d.storeId
+    = $store
+      AND d.`Transaction`.StartDateTime._value BETWEEN $window_from AND $window_to
+    ORDER BY d.`Transaction`.StartDateTime._value, META(d).id LIMIT 50
+  expect:
+    index:
+    - ix_txn_store_start
+    covered: true
+  ordered: true
+  keyspaces: &id001
+  - c0
+  - c1
+  - c2
+  - c3
+  - c4
+  - c5
+  - c6
+  - c7
+  - c8
+  - c9
+- id: prof_email_lower
+  weight: 6
+  stmt: >-
+    SELECT d.lastName, d.firstName FROM {ks} AS d WHERE d._type = "profile" AND LOWER(d.userEmail) = $email
+  expect:
+    index:
+    - ix_prof_email_lower
+    covered: true
+  keyspaces: *id001
+- id: media_case_live
+  weight: 5
+  stmt: >-
+    SELECT META(d).id, d.libraryLabel FROM {ks} AS d WHERE d._type = "media_element" AND d.deleted = false AND d.caseId
+    = $case
+  expect:
+    index:
+    - ix_media_case_live
+    covered: true
+  keyspaces: *id001
+- id: mob_sequence_exact
+  weight: 4
+  stmt: >-
+    SELECT META(d).id, d.syncInfo.sequence FROM {ks} AS d WHERE d._type = "mobile" AND d.syncInfo.sequence = $sequence
+  expect:
+    index:
+    - ix_mob_sequence
+    covered: true
+  keyspaces: *id001
+- id: cat_brand_missing
+  weight: 2
+  stmt: >-
+    SELECT META(d).id FROM {ks} AS d WHERE d._type = "catalogItem" AND d.brand IS MISSING AND d.category = $category
+  expect:
+    index:
+    - ix_cat_brand_missing
+    covered: true
+  keyspaces: *id001

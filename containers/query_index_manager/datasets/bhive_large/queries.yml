@@ -1,0 +1,38 @@
+# See datasets/polymorphic/queries.yml for the format. Vector queries are approximate: no oracle_check.
+params:
+  dense_qvec:
+    sample: SELECT RAW d.embedding FROM {ks} AS d WHERE d.size IS NOT NULL LIMIT 200
+    default: []
+  size: {choice: [5, 6, 7]}
+  color: {choice: [Green, Red]}
+  nprobe: {choice: [5, 10, 20]}
+
+queries:
+  - id: big_scalar_count
+    weight: 3
+    stmt: SELECT COUNT(1) AS n FROM {ks} AS d WHERE d.size = $size AND d.color = $color
+    expect: {index: [ix_big_scalar], covered: true}
+  - id: big_composite_knn
+    weight: 6
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d WHERE d.size = $size
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [cvi_big_size]}
+  - id: big_composite_partitioned_knn
+    weight: 4
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d WHERE d.color = $color
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [cvi_big_color_part]}
+  - id: big_bhive_include_knn
+    weight: 6
+    stmt: >-
+      SELECT META(d).id, d.category FROM {ks} AS d WHERE d.country = "USA"
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [bhive_big_include]}
+  - id: big_bhive_knn
+    weight: 6
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [bhive_big_part, bhive_big_include]}

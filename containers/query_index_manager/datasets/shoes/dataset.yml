@@ -1,0 +1,18 @@
+# The 25M shoes bucket (totoro's shoes dataset; 50M until run 859): siftBigANN documents (128-d embedding + shoes
+# one range, with BHIVE and composite vector indexes, all with a replica. Its job is index data at scale: the
+# indexer runs at a low resident ratio (target 10-30%) on the full memory quota.
+#
+# Load (magmaloader --sift_path /root/bigann/, volume /data/bigann/:/root/bigann), one range:
+#   --scope shoes --collection docs --start 0 --end 25000000
+# siftBigANN picks the scalars (size, color, brand, country, category, type) from the load range, so one range
+# gives one value per field. The query parameters are sampled from the documents.
+# Workload: a constant query lane (run_workload) and constant vector updates (magmaloader --mutations_mode,
+# update only, 500 ops/s). No creates or deletes, no DDL churn, no index lifecycle, no read-your-writes probe.
+name: shoes
+scope: shoes
+keyspaces:
+  docs: docs
+default_keyspace: docs
+# wait_for_docs checks a sample for these top-level fields (fails on the wrong document template)
+doc_fields:
+  docs: [embedding, size, color, brand]

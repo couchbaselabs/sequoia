@@ -98,6 +98,8 @@ type ServerSpec struct {
 	IndexStorage                    string `yaml:"index_storage"`
 	DekRotateEvery                  string `yaml:"dekRotateEvery"`
 	DekLifetime                     string `yaml:"dekLifetime"`
+	DekRotateEverySeconds           string `yaml:"dekRotateEverySeconds"` // config/audit/log/other DEKs, seconds
+	DekLifetimeSeconds              string `yaml:"dekLifetimeSeconds"`    // (OverrideServerDekTimingSeconds)
 	EnableEncryptionAtRest          bool   `yaml:"enable_encryption_at_rest"`
 	EnableConfigEncryptionAtRest    bool   `yaml:"enable_config_encryption_at_rest"`
 	EnableAuditEncryptionAtRest     bool   `yaml:"enable_audit_encryption_at_rest"`

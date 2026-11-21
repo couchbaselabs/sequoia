@@ -147,6 +147,7 @@ func (s *Scope) SetupServer() {
 		s.EnableEncryptionKey()
 		s.EnableOtherEncryptionAtRest()
 		s.EnableLogAndConfigEncryption()
+		s.OverrideServerDekTimingSeconds()
 		s.EnableClientCertAuth(
 			"hybrid",
 			"subject.cn",
@@ -1502,6 +1503,82 @@ func (s *Scope) CreateBuckets() {
 	}
 
 	// apply only to orchestrator
+	s.Spec.ApplyToServers(operation, 0, 1)
+}
+
+// OverrideServerDekTimingSeconds applies sub-day DEK timing (integer seconds)
+// to the config, audit, log and other encryption targets enabled on a server
+// whose spec sets dekRotateEverySeconds or dekLifetimeSeconds. It runs after
+// those targets are enabled (couchbase-cli takes whole days only) and POSTs
+// the same payload shape EnableOtherEncryptionAtRest uses. Short intervals
+// need bypass_encryption_restrictions. "other" is only set from 8.5, the
+// version EnableOtherEncryptionAtRest needs. Servers without either field
+// are skipped.
+func (s *Scope) OverrideServerDekTimingSeconds() {
+	operation := func(name string, server *ServerSpec) {
+		if server.DekRotateEverySeconds == "" && server.DekLifetimeSeconds == "" {
+			return
+		}
+		targets := []string{}
+		if server.EnableConfigEncryptionAtRest {
+			targets = append(targets, "config")
+		}
+		if server.EnableAuditEncryptionAtRest {
+			targets = append(targets, "audit")
+		}
+		if server.EnableLogEncryptionAtRest {
+			targets = append(targets, "log")
+		}
+		if server.EnableOtherEncryptionAtRest && cliVersionAtLeast(s.Version, 8.5) {
+			targets = append(targets, "other")
+		}
+		if len(targets) == 0 {
+			fmt.Printf("[server-dek-seconds] %s: skipped (no config/audit/log/other encryption enabled)\n", name)
+			return
+		}
+		selected, ok := s.selectEncryptionKey(name, server)
+		if !ok {
+			fmt.Printf("[server-dek-seconds] %s: skipped (no encryption key found)\n", name)
+			return
+		}
+		var keyID interface{} = selected.ID
+		if n, err := strconv.Atoi(selected.ID); err == nil {
+			keyID = n
+		}
+		payload := map[string]interface{}{
+			"encryptionMethod": "encryptionKey",
+			"encryptionKeyId":  keyID,
+		}
+		for field, value := range map[string]string{
+			"dekRotationInterval": server.DekRotateEverySeconds,
+			"dekLifetime":         server.DekLifetimeSeconds,
+		} {
+			if value == "" {
+				continue
+			}
+			n, err := strconv.Atoi(value)
+			if err != nil {
+				fmt.Printf("[server-dek-seconds] %s: %s %q is not an integer number of seconds, skipped\n",
+					name, field, value)
+				return
+			}
+			payload[field] = n
+		}
+		payloadBytes, err := json.Marshal(payload)
+		if err != nil {
+			fmt.Printf("[server-dek-seconds] %s: marshal error: %v\n", name, err)
+			return
+		}
+		orchestrator := server.Names[0]
+		for _, target := range targets {
+			fmt.Printf("[server-dek-seconds] %s: %s rotateEvery=%s lifetime=%s (seconds)\n",
+				name, target, server.DekRotateEverySeconds, server.DekLifetimeSeconds)
+			if err := s.Rest.ConfigureEncryptionAtRest(orchestrator, target, payloadBytes); err != nil {
+				fmt.Printf("[server-dek-seconds] ERROR %s %s: %v\n", name, target, err)
+			}
+		}
+	}
+
 	s.Spec.ApplyToServers(operation, 0, 1)
 }
 

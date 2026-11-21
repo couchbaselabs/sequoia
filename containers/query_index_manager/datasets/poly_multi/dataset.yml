@@ -1,0 +1,29 @@
+# PolymorphicDoc in ten collections of one scope, the same five plasma indexes (with a replica) on each:
+# many indexes for rebalance and failover to move, and a query mix that hits every collection.
+# Load each collection with magmaloader --doc_template PolymorphicDoc --scope multi --collection cN.
+name: poly_multi
+scope: multi
+keyspaces:
+  c0: c0
+  c1: c1
+  c2: c2
+  c3: c3
+  c4: c4
+  c5: c5
+  c6: c6
+  c7: c7
+  c8: c8
+  c9: c9
+default_keyspace: c0
+# wait_for_docs checks a sample of each keyspace for these top-level fields (fails on the wrong document template)
+doc_fields:
+  c0: [_type]
+  c1: [_type]
+  c2: [_type]
+  c3: [_type]
+  c4: [_type]
+  c5: [_type]
+  c6: [_type]
+  c7: [_type]
+  c8: [_type]
+  c9: [_type]

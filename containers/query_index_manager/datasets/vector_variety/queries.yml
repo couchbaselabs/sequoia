@@ -1,0 +1,85 @@
+# One query per variety index, forced with USE INDEX so the plan check knows the index; the distance passed to
+# APPROX_VECTOR_DISTANCE matches the index's similarity. Results are not scored for recall.
+params:
+  qvec:
+    sample: SELECT RAW d.embedding FROM {ks} AS d WHERE d.embedding IS NOT MISSING LIMIT 200
+    default: []
+    keyspace: docs
+  qvec_b64:
+    sample: SELECT RAW DECODE_VECTOR(d.embedding, false) FROM {ks} AS d WHERE d.embedding IS NOT MISSING LIMIT 200
+    default: []
+    keyspace: b64
+  qvec_x:
+    sample: SELECT RAW META(d).xattrs.vectors FROM {ks} AS d LIMIT 200
+    default: []
+    keyspace: xattr
+  qsparse:
+    sample: SELECT RAW d.sparse FROM {ks} AS d WHERE d.sparse IS NOT MISSING LIMIT 200
+    default: []
+    keyspace: docs
+  nprobe: {choice: [10, 20, 50, 100]}
+
+queries:
+  - id: var_bhive_rabitq_dot
+    weight: 3
+    keyspace: docs
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d USE INDEX (bhive_var_rabitq USING GSI)
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $qvec, "DOT", $nprobe) LIMIT 10
+    expect: {index: [bhive_var_rabitq]}
+  - id: var_bhive_pq64_l2
+    weight: 3
+    keyspace: docs
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d USE INDEX (bhive_var_pq64 USING GSI)
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $qvec, "L2", $nprobe) LIMIT 10
+    expect: {index: [bhive_var_pq64]}
+  - id: var_composite_pq8_euclidean_squared
+    weight: 3
+    keyspace: docs
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d USE INDEX (cvi_var_pq8 USING GSI) WHERE d.size = 5
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $qvec, "EUCLIDEAN_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [cvi_var_pq8]}
+  - id: var_composite_sq4_cosine
+    weight: 3
+    keyspace: docs
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d USE INDEX (cvi_var_sq4_cosine USING GSI) WHERE d.type = "Casual"
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $qvec, "COSINE", $nprobe) LIMIT 10
+    expect: {index: [cvi_var_sq4_cosine]}
+  - id: var_sparse_ivf1000
+    weight: 3
+    keyspace: docs
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d USE INDEX (svi_var_ivf1000 USING GSI) WHERE d.size = 5
+      ORDER BY SPARSE_VECTOR_DISTANCE(d.sparse, $qsparse, $nprobe) LIMIT 10
+    expect: {index: [svi_var_ivf1000]}
+  - id: var_composite_base64
+    weight: 2
+    keyspace: b64
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d USE INDEX (cvi_var_b64 USING GSI) WHERE d.size = 5
+      ORDER BY APPROX_VECTOR_DISTANCE(DECODE_VECTOR(d.embedding, false), $qvec_b64, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [cvi_var_b64]}
+  - id: var_bhive_base64
+    weight: 2
+    keyspace: b64
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d USE INDEX (bhive_var_b64 USING GSI)
+      ORDER BY APPROX_VECTOR_DISTANCE(DECODE_VECTOR(d.embedding, false), $qvec_b64, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [bhive_var_b64]}
+  - id: var_composite_xattrs
+    weight: 2
+    keyspace: xattr
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d USE INDEX (cvi_var_xattr USING GSI)
+      ORDER BY APPROX_VECTOR_DISTANCE(META(d).xattrs.vectors, $qvec_x, "L2", $nprobe) LIMIT 10
+    expect: {index: [cvi_var_xattr]}
+  - id: var_bhive_xattrs
+    weight: 2
+    keyspace: xattr
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d USE INDEX (bhive_var_xattr USING GSI)
+      ORDER BY APPROX_VECTOR_DISTANCE(META(d).xattrs.vectors, $qvec_x, "L2", $nprobe) LIMIT 10
+    expect: {index: [bhive_var_xattr]}

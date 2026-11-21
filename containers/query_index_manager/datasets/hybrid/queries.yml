@@ -1,0 +1,108 @@
+# See datasets/polymorphic/queries.yml for the format. Extra keys used here:
+#   keyspace      which keyspace of dataset.yml the query runs on (default: default_keyspace)
+#   consistency   request_plus forces it on every execution (otherwise the workload's --request_plus_pct)
+#   timeout_s     per-query timeout
+# Vector queries are approximate, so none of them goes to oracle_check; scan_snapshot --compare_results
+# compares their nearest neighbours by overlap instead of exactly.
+params:
+  ckpt_prefix:
+    keyspace: checkpoints
+    sample: >-
+      SELECT RAW SUBSTR(META(d).id, 0, LENGTH(META(d).id) - 1) FROM {ks} AS d
+      WHERE META(d).id >= "" LIMIT 2000
+    default: ["ryw::"]
+  email:
+    keyspace: checkpoints
+    sample: >-
+      SELECT RAW LOWER(d.userEmail) FROM {ks} AS d WHERE d._type = "profile" AND LOWER(d.userEmail) >= "a" LIMIT 1000
+    default: [james.smith@example.com]
+  item: {int: [1, 999], fmt: "I-%03d"}
+  dense_qvec:
+    keyspace: docs
+    sample: SELECT RAW d.embedding FROM {ks} AS d WHERE d.size IS NOT NULL LIMIT 200
+    default: []
+  sparse_qvec:
+    keyspace: docs
+    sample: SELECT RAW d.sparse FROM {ks} AS d WHERE d.size IS NOT NULL LIMIT 200
+    default: []
+  size: {choice: [5, 6]}
+  type: {choice: [Casual, Formal]}
+  category: {choice: [Shoes]}
+  nprobe: {choice: [5, 10, 20]}
+
+queries:
+  # ---------------- checkpoints: small, fast, request_plus
+  - id: ckpt_key_range
+    keyspace: checkpoints
+    weight: 10
+    consistency: request_plus
+    timeout_s: 30
+    stmt: >-
+      SELECT RAW d FROM {ks} AS d
+      WHERE META(d).id >= $ckpt_prefix AND META(d).id < $ckpt_prefix || "~"
+    expect: {index: [idx_ckpt_key]}
+  - id: ckpt_conversations_ordered
+    keyspace: checkpoints
+    weight: 6
+    consistency: request_plus
+    timeout_s: 30
+    stmt: >-
+      SELECT META(d).id, d.lastSeen FROM {ks} AS d
+      WHERE d._type = "profile" AND LOWER(d.userEmail) = $email
+      ORDER BY STR_TO_MILLIS(d.lastSeen) DESC, d.lastName DESC, META(d).id
+    expect: {index: [idx_ckpt_conv]}
+    ordered: true
+  - id: ckpt_item
+    keyspace: checkpoints
+    weight: 4
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d
+      WHERE d._type = "transaction"
+        AND ANY li IN d.`Transaction`.RetailTransaction.LineItem SATISFIES li.itemId = $item END
+    expect: {index: [idx_ckpt_txn]}
+
+  # ---------------- docs: plasma
+  - id: hyb_scalar_count
+    weight: 3
+    stmt: SELECT COUNT(1) AS n FROM {ks} AS d WHERE d.size = $size AND d.type = $type AND d.category = $category
+    expect: {index: [ix_hyb_scalar], covered: true}
+
+  # ---------------- docs: composite dense / sparse
+  - id: hyb_dense_composite_knn
+    weight: 6
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d WHERE d.size = $size
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [cvi_hyb_dense]}
+  - id: hyb_dense_partitioned_knn
+    weight: 4
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d WHERE d.type = $type
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [cvi_hyb_dense_part]}
+  - id: hyb_sparse_composite_knn
+    weight: 5
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d WHERE d.size = $size
+      ORDER BY SPARSE_VECTOR_DISTANCE(d.sparse, $sparse_qvec, $nprobe) LIMIT 10
+    expect: {index: [svi_hyb_sparse]}
+
+  # ---------------- docs: BHIVE dense / sparse
+  - id: hyb_bhive_dense_include_knn
+    weight: 6
+    stmt: >-
+      SELECT META(d).id, d.review FROM {ks} AS d WHERE d.country = "USA"
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [bhive_hyb_dense]}
+  - id: hyb_bhive_dense_knn
+    weight: 4
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [bhive_hyb_dense, bhive_hyb_dense_part]}
+  - id: hyb_bhive_sparse_include_knn
+    weight: 5
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d WHERE d.category = $category
+      ORDER BY SPARSE_VECTOR_DISTANCE(d.sparse, $sparse_qvec, $nprobe) LIMIT 10
+    expect: {index: [bhive_hyb_sparse]}

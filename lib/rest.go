@@ -430,7 +430,13 @@ func (r *RestClient) PutEncryptionKey(host, keyID string, payload []byte) error 
 }
 
 func (r *RestClient) ConfigureOtherEncryptionAtRest(host string, payload []byte) error {
-	url := fmt.Sprintf("%s/settings/security/encryptionAtRest/other", r.Provider.GetRestUrl(host))
+	return r.ConfigureEncryptionAtRest(host, "other", payload)
+}
+
+// ConfigureEncryptionAtRest POSTs a JSON payload to
+// /settings/security/encryptionAtRest/<target> (config, audit, log or other).
+func (r *RestClient) ConfigureEncryptionAtRest(host, target string, payload []byte) error {
+	url := fmt.Sprintf("%s/settings/security/encryptionAtRest/%s", r.Provider.GetRestUrl(host), target)
 	auth := r.GetAuth(host)
 	cmd := []string{"-u", auth, "-s", "-k",
 		"-w", "\nHTTP_STATUS:%{http_code}\n",
@@ -438,13 +444,13 @@ func (r *RestClient) ConfigureOtherEncryptionAtRest(host string, payload []byte)
 		"-H", "Content-Type: application/json",
 		url, "-d", string(payload),
 	}
-	fmt.Printf("[ConfigureOtherEncryptionAtRest] POST %s payload=%s\n", url, string(payload))
+	fmt.Printf("[ConfigureEncryptionAtRest] POST %s payload=%s\n", url, string(payload))
 	id, svcId := r.Cm.RunRestContainer(cmd)
 	resp := r.Cm.GetLogs(id, "all")
-	fmt.Printf("[ConfigureOtherEncryptionAtRest] response: %s\n", strings.TrimSpace(resp))
+	fmt.Printf("[ConfigureEncryptionAtRest] response: %s\n", strings.TrimSpace(resp))
 	cleanupRestContainer(r.Cm, id, svcId)
 	if !strings.Contains(resp, "HTTP_STATUS:200") {
-		return fmt.Errorf("ConfigureOtherEncryptionAtRest: non-200 response: %s", strings.TrimSpace(resp))
+		return fmt.Errorf("ConfigureEncryptionAtRest %s: non-200 response: %s", target, strings.TrimSpace(resp))
 	}
 	return nil
 }

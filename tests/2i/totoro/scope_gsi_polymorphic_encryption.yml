@@ -1,0 +1,117 @@
+---
+# scope_gsi_polymorphic.yml with encryption at rest, for the same test_gsi_polymorphic.yml:
+#   ./sequoia -scope tests/2i/totoro/scope_gsi_polymorphic_encryption.yml -test tests/2i/totoro/test_gsi_polymorphic.yml
+# Same servers, buckets and bucket roles as scope_gsi_polymorphic.yml (see there). Added, as in
+# scope_gsi_totoro_vectors_encryption.yml:
+#   - servers: config, audit and "other" encryption at rest (sequoia creates the encryption keys at setup),
+#     with their DEKs rotating every hour too ("other" only from 8.5, see lib/scope.go EnableOtherEncryptionAtRest);
+#   - buckets: encryption at rest with short DEK rotation, so DEKs rotate and expire during the run while the
+#     workload, topology steps and the bucket4/bucket5 flush + reload run on encrypted index data.
+# Log encryption stays off on purpose: health_check reads indexer.log over SSH (warmups, recovery points).
+users:
+  - name: bucket1
+    password: password
+    roles: admin
+    auth_domain: local
+  - name: bucket2
+    password: password
+    roles: admin
+    auth_domain: local
+  - name: bucket3
+    password: password
+    roles: admin
+    auth_domain: local
+  - name: bucket4
+    password: password
+    roles: admin
+    auth_domain: local
+  - name: bucket5
+    password: password
+    roles: admin
+    auth_domain: local
+
+buckets:
+  # dekRotateEverySeconds / dekLifetimeSeconds are set over REST after the buckets are created
+  # (OverrideBucketDekTimingSeconds), because couchbase-cli only takes whole days. lifetime = rotateEvery * N.
+  - name: bucket1
+    ram: 22%
+    eviction: fullEviction
+    storage: magma
+    enableEncryptionAtRest: true
+    # rotate every 1h, lifetime 6h (x6): the first DEK expiry of the run
+    dekRotateEverySeconds: 3600
+    dekLifetimeSeconds: 21600
+  - name: bucket2
+    ram: 10%
+    eviction: fullEviction
+    storage: magma
+    enableEncryptionAtRest: true
+    # rotate every 1h, lifetime 10h (x10): BHIVE + request_plus bucket, rotates under the read-your-writes probe
+    dekRotateEverySeconds: 3600
+    dekLifetimeSeconds: 36000
+  - name: bucket3
+    ram: 9%
+    eviction: fullEviction
+    storage: magma
+    enableEncryptionAtRest: true
+    # rotate every 2h, lifetime 12h (x6)
+    dekRotateEverySeconds: 7200
+    dekLifetimeSeconds: 43200
+  - name: bucket4
+    ram: 22%
+    eviction: fullEviction
+    storage: magma
+    enableEncryptionAtRest: true
+    # rotate every 2h, lifetime 18h (x9)
+    dekRotateEverySeconds: 7200
+    dekLifetimeSeconds: 64800
+  - name: bucket5
+    ram: 5%
+    eviction: fullEviction
+    storage: magma
+    enableEncryptionAtRest: true
+    # rotate every 1h, lifetime 24h (x24): hourly, so the flush comparison (same rows before and after the
+    # reload) most likely spans a rotation
+    dekRotateEverySeconds: 3600
+    dekLifetimeSeconds: 86400
+  - name: bucket6
+    ram: 4%
+    eviction: fullEviction
+    storage: magma
+    enableEncryptionAtRest: true
+  - name: bucket7
+    ram: 24%
+    eviction: fullEviction
+    storage: magma
+    enableEncryptionAtRest: true
+    # rotate every 1h, lifetime 12h (x12): dropped and recreated with the same encryption settings in step 13b
+    dekRotateEverySeconds: 3600
+    dekLifetimeSeconds: 43200
+
+servers: # each server tag represents a cluster
+  - name: local
+    count: 12
+    ram: 80%
+    index_ram: 80%
+    index_storage: default
+    enable_config_encryption_at_rest: true
+    enable_audit_encryption_at_rest: true
+    enable_other_encryption_at_rest: true
+    enable_diag_eval_on_non_local_hosts: true
+    bypass_encryption_restrictions: true   # test-only relaxation of encryption setting limits (short DEK intervals)
+    # config/audit/other DEKs: rotate every 1h, lifetime 6h (x6), set over REST after the targets are enabled
+    # (OverrideServerDekTimingSeconds). dekRotateEvery/dekLifetime would go to couchbase-cli in whole days.
+    dekRotateEverySeconds: 3600
+    dekLifetimeSeconds: 21600
+    services:
+      index: 5
+      index_start: 7
+      query: 2
+      query_start: 5
+    rest_username: Administrator
+    rest_password: password
+    data_path: "/data"
+    index_path: "/data"
+    init_nodes: 11
+    buckets: bucket1, bucket2, bucket3, bucket4, bucket5, bucket6, bucket7
+    users: bucket1, bucket2, bucket3, bucket4, bucket5

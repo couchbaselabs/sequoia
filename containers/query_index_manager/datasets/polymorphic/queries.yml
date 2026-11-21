@@ -1,0 +1,291 @@
+# Query mix for the PolymorphicDoc dataset.
+#
+#   stmt     SQL++ with {ks} for the keyspace (aliased as d). $name are named parameters filled from params.
+#   weight   relative frequency in the workload
+#   expect   plan expectations, checked on every execution (profile phaseOperators) and by validate_plans (EXPLAIN):
+#              index:      the indexes the plan may scan; every index scan must use one of them. A primary or
+#                          sequential scan always fails.
+#              also:       indexes that may be scanned next to an `index` one (in an IntersectScan), never instead
+#              covered:    true when the plan must not fetch documents
+#              group_aggs: true when GROUP BY/aggregates must be pushed down to the index
+#   ordered  results are compared in order by oracle_check (the ORDER BY ends on META(d).id so ties are stable)
+#   oracle   false skips the query in oracle_check (joins: the reference side cannot use the primary index)
+#
+# params:
+#   choice: [..]               one of the values
+#   int: [lo, hi] (+ fmt)      random integer, optionally formatted ("S-%03d")
+#   float: [lo, hi]            random float
+#   date_range: {start, end, span_days}   sets <name>_from and <name>_to (yyyy-mm-dd)
+#   sample: SQL++              values read from the keyspace when the workload starts (refreshed every
+#                              --sample_refresh seconds); default is used when the sample is empty or fails
+#   list: {of: <param>, n: N}  N distinct values of another parameter (fewer if it has fewer), for IN lists
+params:
+  store: {int: [1, 499], fmt: "S-%03d"}
+  item: {int: [1, 999], fmt: "I-%03d"}
+  window: {date_range: {start: "2025-01-01", end: "2025-12-31", span_days: 10}}
+  amount_lo: {int: [1, 480]}
+  amount_prefix: {choice: ["$%", "£%", "00%", " %"]}
+  bu_prefix: {choice: ["BU-0%", "BU-00%", "BU-01%", "bu-%"]}
+  case: {int: [1, 900], fmt: "C%04d"}
+  label: {choice: [transcript, video, obituary, published, breaking, archive-footage, documentary, weather]}
+  ext_lo: {int: [1, 990000]}
+  ext_prefix: {choice: ["EXT-0001%", "EXT-0002%", "ext_%"]}
+  tag: {choice: [technical, refund, gdpr, vip, fraud-review, churn-risk, escalated, spam]}
+  last_name_from: {choice: ["A", "M", "Ng", "S", "Tr", "W", "Ö", "Ş", "Á"]}
+  attachment: {choice: ["contract-final.docx", "backup.tar.gz", "profile.vcf", "img2.png", "invoice_2026.pdf", "写真.jpg", "statement Q3.xlsx", "receipt.pdf"]}
+  channel: {choice: [ap-south-1, beta, enterprise, eu-central-1, internal, legacy, partners, public, staff, trial, us-east-1, us-west-2]}
+  saved_from: {choice: ["2025-01-01", "2025-04-01", "2025-07-01", "2025-10-01", "2025-12-01"]}
+  status: {choice: [active, pending, ceased, provisioning, cancelled, suspended]}
+  service: {int: [1, 9999], fmt: "G%08d"}
+  warehouse: {choice: ["WH-000007", "WH-0018", "WH-0031", "WH-000056", "WH-0036", "OLD-WH-0055", "OLD-WH-0011", "wh-19", "wh-38"]}
+  category: {choice: [beauty, garden, outdoor, toys, automotive, sports, books, office]}
+  added: {date_range: {start: "2025-01-01", end: "2025-12-31", span_days: 30}}
+  email:
+    sample: >-
+      SELECT RAW LOWER(d.userEmail) FROM {ks} AS d
+      WHERE d._type = "profile" AND LOWER(d.userEmail) >= "a" LIMIT 1000
+    default: [james.smith@example.com, wagner.nancy3@corp.example.com, martinez.rocio10@example.com, xiaoming.r6@example.net,
+              pham.b13@mail.example.co.uk, lferrari43@example.org, watanabe.adaeze17@corp.example.com]
+  phone:
+    sample: >-
+      SELECT RAW p FROM {ks} AS d UNNEST d.phoneNumbers AS p
+      WHERE d._type = "profile" AND p IS NOT NULL LIMIT 1000
+    default: ["+49-205-159-2285", "(200) 870-2981", "+55 203 008 4281", "2077788337", "+33 200 618 4739", "00332005867979"]
+  sequence:
+    sample: >-
+      SELECT RAW d.syncInfo.sequence FROM {ks} AS d
+      WHERE d._type = "mobile" AND d.syncInfo.sequence IS NOT NULL LIMIT 1000
+    default: [6071280645339128833, 5998816942772726785, 8768075834381348865, 3855022855886112257]
+  doc_key:
+    sample: >-
+      SELECT RAW META(d).id FROM {ks} AS d WHERE d._type = "profile" LIMIT 5000
+    default: []
+  # IN-list volume (CBQE-9075): hundreds to thousands of values per IN list
+  stores: {list: {of: store, n: 300}}
+  emails: {list: {of: email, n: 1000}}
+  sequences: {list: {of: sequence, n: 1000}}
+  doc_keys: {list: {of: doc_key, n: 2000}}
+  supplier:
+    sample: >-
+      SELECT RAW d.supplierId FROM {ks} AS d
+      WHERE d._type = "catalogItem" AND d.supplierId IS VALUED LIMIT 500
+    default: [SUP-0257, SUP-0225, SUP-0218, SUP-0279, SUP-0083, OLD-SUP-0066]
+
+queries:
+  # ---------------- IN-list volume: on mixed (churned) and large (50M); oracle_check runs them on oracle
+  - id: in_txn_stores
+    weight: 2
+    stmt: >-
+      SELECT d.storeId, COUNT(1) AS n FROM {ks} AS d
+      WHERE d._type = "transaction" AND d.storeId IN $stores
+      GROUP BY d.storeId ORDER BY d.storeId
+    expect: {index: [ix_txn_store_start], covered: true}
+    ordered: true
+    keyspaces: [mixed, large]
+  - id: in_prof_emails
+    weight: 2
+    stmt: >-
+      SELECT META(d).id, d.lastName FROM {ks} AS d
+      WHERE d._type = "profile" AND LOWER(d.userEmail) IN $emails ORDER BY META(d).id
+    expect: {index: [ix_prof_email_lower], covered: true}
+    ordered: true
+    keyspaces: [mixed, large]
+  - id: in_mob_sequences
+    weight: 2
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d
+      WHERE d._type = "mobile" AND d.syncInfo.sequence IN $sequences ORDER BY META(d).id
+    expect: {index: [ix_mob_sequence], covered: true}
+    ordered: true
+    keyspaces: [mixed, large]
+  - id: in_doc_keys
+    weight: 2
+    stmt: >-
+      SELECT META(d).id, d._type FROM {ks} AS d WHERE META(d).id IN $doc_keys ORDER BY META(d).id
+    expect: {index: [ix_meta_id]}
+    ordered: true
+    keyspaces: [mixed, large]
+  # ---------------- transaction
+  - id: txn_store_window
+    weight: 10
+    stmt: >-
+      SELECT META(d).id, d.`Transaction`.Total._value AS total FROM {ks} AS d
+      WHERE d._type = "transaction" AND d.storeId = $store
+        AND d.`Transaction`.StartDateTime._value BETWEEN $window_from AND $window_to
+      ORDER BY d.`Transaction`.StartDateTime._value, META(d).id LIMIT 50
+    expect: {index: [ix_txn_store_start], covered: true}
+    ordered: true
+  - id: txn_item_lookup
+    weight: 8
+    stmt: >-
+      SELECT META(d).id, d.storeId FROM {ks} AS d
+      WHERE d._type = "transaction"
+        AND ANY li IN d.`Transaction`.RetailTransaction.LineItem SATISFIES li.itemId = $item END
+    expect: {index: [ix_txn_items]}
+  - id: txn_amount_numeric
+    weight: 6
+    stmt: >-
+      SELECT COUNT(1) AS n FROM {ks} AS d
+      WHERE d._type = "transaction"
+        AND ANY li IN d.`Transaction`.RetailTransaction.LineItem
+            SATISFIES li.SaleReturn.ExtendedAmount._value BETWEEN $amount_lo AND $amount_lo + 20
+                  AND li.itemId IS NOT NULL END
+    expect: {index: [ix_txn_amount_flat]}
+  - id: txn_amount_text
+    weight: 3
+    stmt: >-
+      SELECT COUNT(1) AS n FROM {ks} AS d
+      WHERE d._type = "transaction"
+        AND ANY li IN d.`Transaction`.RetailTransaction.LineItem
+            SATISFIES li.SaleReturn.ExtendedAmount._value LIKE $amount_prefix AND li.itemId IS NOT NULL END
+    expect: {index: [ix_txn_amount_flat]}
+  - id: txn_bu_aggregate
+    weight: 4
+    stmt: >-
+      SELECT d.BusinessUnit.UnitID._value AS bu, COUNT(1) AS n, SUM(d.`Transaction`.Total._value) AS total
+      FROM {ks} AS d
+      WHERE d._type = "transaction" AND d.BusinessUnit.UnitID._value LIKE $bu_prefix
+      GROUP BY d.BusinessUnit.UnitID._value
+    expect: {index: [ix_txn_bu_total], covered: true, group_aggs: true}
+  - id: txn_customer_lower
+    weight: 6
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d
+      WHERE d._type = "transaction" AND LOWER(d.Customer.EmailAddress._value) = $email
+    expect: {index: [ix_txn_email_lower], covered: true}
+
+  # ---------------- profile
+  - id: prof_email_lower
+    weight: 6
+    stmt: >-
+      SELECT d.lastName, d.firstName FROM {ks} AS d
+      WHERE d._type = "profile" AND LOWER(d.userEmail) = $email
+    expect: {index: [ix_prof_email_lower], covered: true}
+  - id: prof_phone
+    weight: 5
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d USE INDEX (ix_prof_phones USING GSI)
+      WHERE d._type = "profile" AND ANY p IN d.phoneNumbers SATISFIES p = $phone END
+    expect: {index: [ix_prof_phones]}
+  - id: prof_msg_tag_count
+    weight: 3
+    stmt: >-
+      SELECT COUNT(1) AS n FROM {ks} AS d
+      WHERE d._type = "profile"
+        AND ANY m IN d.msg SATISFIES (ANY t IN m.tags SATISFIES t = $tag END) END
+    expect: {index: [ix_prof_msg_tags]}
+  - id: prof_name_order
+    weight: 4
+    stmt: >-
+      SELECT d.lastName, d.firstName, META(d).id FROM {ks} AS d
+      WHERE d._type = "profile" AND d.lastName >= $last_name_from
+      ORDER BY d.lastName, d.firstName, META(d).id LIMIT 20
+    expect: {index: [ix_prof_name], covered: true}
+    ordered: true
+
+  # ---------------- media_element
+  - id: media_case_live
+    weight: 5
+    stmt: >-
+      SELECT META(d).id, d.libraryLabel FROM {ks} AS d
+      WHERE d._type = "media_element" AND d.deleted = false AND d.caseId = $case
+    expect: {index: [ix_media_case_live], covered: true}
+  - id: media_label_unscored
+    weight: 3
+    stmt: >-
+      SELECT COUNT(1) AS n FROM {ks} AS d
+      WHERE d._type = "media_element"
+        AND ANY l IN d.classification.labels SATISFIES l = $label END
+        AND d.classification.confidence IS NULL
+    expect: {index: [ix_media_labels]}
+  - id: media_extid_numeric
+    weight: 3
+    stmt: >-
+      SELECT META(d).id, d.externalId FROM {ks} AS d
+      WHERE d._type = "media_element" AND d.externalId BETWEEN $ext_lo AND $ext_lo + 5000
+    expect: {index: [ix_media_extid], covered: true}
+  - id: media_extid_text
+    weight: 2
+    stmt: >-
+      SELECT META(d).id, d.externalId FROM {ks} AS d
+      WHERE d._type = "media_element" AND d.externalId LIKE $ext_prefix
+    expect: {index: [ix_media_extid], covered: true}
+
+  # ---------------- mobile
+  - id: mob_attachment_count
+    weight: 3
+    stmt: >-
+      SELECT COUNT(1) AS n FROM {ks} AS d
+      WHERE d._type = "mobile"
+        AND ANY r IN d.syncInfo.revisions SATISFIES (ANY a IN r SATISFIES a.name = $attachment END) END
+    expect: {index: [ix_mob_attachments]}
+  - id: mob_sequence_exact
+    weight: 4
+    stmt: >-
+      SELECT META(d).id, d.syncInfo.sequence FROM {ks} AS d
+      WHERE d._type = "mobile" AND d.syncInfo.sequence = $sequence
+    expect: {index: [ix_mob_sequence], covered: true}
+  - id: mob_channel_recent
+    weight: 4
+    stmt: >-
+      SELECT META(d).id, d.syncInfo.timeSaved FROM {ks} AS d
+      WHERE d._type = "mobile" AND d.channel = $channel AND d.syncInfo.timeSaved >= $saved_from
+      ORDER BY d.syncInfo.timeSaved DESC, META(d).id LIMIT 20
+    expect: {index: [ix_mob_channel_saved], covered: true}
+    ordered: true
+
+  # ---------------- assignedProduct
+  - id: asgn_child_status
+    weight: 3
+    stmt: >-
+      SELECT COUNT(1) AS n FROM {ks} AS d
+      WHERE d._type = "assignedProduct"
+        AND ANY c IN d.containAssignedProduct SATISFIES c.status = $status END
+        AND d.status = "active"
+    expect: {index: [ix_asgn_child_status]}
+  - id: asgn_service_key
+    weight: 3
+    stmt: >-
+      SELECT META(d).id, d.status FROM {ks} AS d
+      WHERE d._type = "assignedProduct"
+        AND ANY p IN OBJECT_PAIRS(d.productsByService) SATISFIES p.name = $service END
+    expect: {index: [ix_asgn_service_keys]}
+
+  # ---------------- catalogItem
+  - id: cat_warehouse_category
+    weight: 2
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d
+      WHERE d._type = "catalogItem" AND d.category = $category
+        AND ANY w IN OBJECT_PAIRS(d.stockByWarehouse) SATISFIES w.name = $warehouse END
+    expect: {index: [ix_cat_warehouse]}
+  - id: cat_brand_missing
+    weight: 2
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d
+      WHERE d._type = "catalogItem" AND d.brand IS MISSING AND d.category = $category
+    expect: {index: [ix_cat_brand_missing], covered: true}
+  - id: cat_added_range
+    weight: 2
+    stmt: >-
+      SELECT COUNT(1) AS n FROM {ks} AS d
+      WHERE d._type = "catalogItem"
+        AND STR_TO_MILLIS(d.addedOn) BETWEEN STR_TO_MILLIS($added_from) AND STR_TO_MILLIS($added_to)
+    expect: {index: [ix_cat_added_millis]}
+  - id: cat_supplier
+    weight: 2
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d
+      WHERE d._type = "catalogItem" AND d.supplierId = $supplier
+    expect: {index: [ix_cat_supplier]}
+
+  # ---------------- cross-type join on the shared identity pool
+  - id: join_profile_transactions
+    weight: 2
+    stmt: >-
+      SELECT p.lastName, COUNT(1) AS n FROM {ks} AS p
+      JOIN {ks} AS t ON LOWER(t.Customer.EmailAddress._value) = LOWER(p.userEmail) AND t._type = "transaction"
+      WHERE p._type = "profile" AND LOWER(p.userEmail) = $email
+      GROUP BY p.lastName
+    expect: {index: [ix_prof_email_lower, ix_txn_email_lower]}
+    oracle: false

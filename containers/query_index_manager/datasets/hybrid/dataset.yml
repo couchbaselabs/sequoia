@@ -1,0 +1,43 @@
+# Hybrid documents: one document carries a 128-d dense vector (SIFT), a sparse vector (MS MARCO) and
+# shoes scalars, so plasma, composite (dense and sparse) and Hyperscale/BHIVE (dense and sparse) indexes
+# all index the same documents.
+#
+# Loads (magmaloader):
+#   docs, tlw    --msmarco_mode true --vec_file_path /data/sparse/collection.vecs
+#                --sift_file_path /root/bigann/bigann_base.bvecs --key_prefix msmarco-
+#                (volumes /data/sparse/:/data/sparse and /data/bigann/:/root/bigann)
+#                -> DocLoader MSMARCOSiftEmbeddingProduct: id, embedding (128-d), sparse, size, color, brand,
+#                   country, category, type, review. The scalars follow the doc id:
+#                   0..100k     size 5, type Casual, category Shoes
+#                   100k..1M    size 6, type Formal, category Shoes
+#                   1M..8.8M    size 7, type Formal, category Jeans
+#                   (color Green, brand Nike, country USA, review 1.0 everywhere)
+#   checkpoints  --doc_template PolymorphicDoc (read-your-writes probe target, small plasma indexes)
+#   ddl          --doc_template PolymorphicDoc (target of ddl_churn)
+#   tlw          stays empty until the train_list_wait step: its vector indexes are created first
+#                (create_indexes --keyspaces tlw --no_wait), then the data is loaded and the indexes must
+#                come online by themselves (wait_indexes --keyspaces tlw)
+#
+# Used for two buckets in test_gsi_polymorphic.yml: bucket2 (churned, read-your-writes, DDL churn) and
+# bucket5 (never mutated, flushed and reloaded, compared before/after with scan_snapshot --compare_results).
+name: hybrid
+scope: hyb
+keyspaces:
+  checkpoints: checkpoints
+  docs: docs
+  ddl: ddl
+  tlw: tlw
+  churn: churn   # 50K vector documents like docs: the plasma, composite and BHIVE targets of index_lifecycle
+             # and ddl_churn (small on purpose: a build ends in seconds)
+default_keyspace: docs
+# wait_for_docs checks a sample of each keyspace for these top-level fields (fails on the wrong document template)
+doc_fields:
+  checkpoints: [_type]
+  ddl: [_type]
+  docs: [embedding, sparse, size]
+  churn: [embedding, sparse, size]
+
+# ryw_probe writes here and reads its own writes back with request_plus through idx_ckpt_key
+ryw:
+  keyspace: checkpoints
+  index: idx_ckpt_key

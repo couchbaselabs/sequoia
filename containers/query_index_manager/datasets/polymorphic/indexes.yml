@@ -1,0 +1,173 @@
+# Secondary indexes for the PolymorphicDoc dataset.
+# {ks} is replaced with the keyspace path and {with} with the WITH clause (defer_build, num_replica, ...).
+# keyspaces: which keyspaces of dataset.yml get the index (default_keyspaces below when absent).
+# Every index is partial on _type, so each one only holds the document type it serves.
+# kind is informational: it names the structural pattern the index exercises.
+default_keyspaces: [mixed, oracle]
+
+indexes:
+  # ---------------- checkpoints: read with request_plus right after a write (ryw_probe)
+  - name: idx_ckpt_key
+    kind: document_key
+    keyspaces: [checkpoints]
+    ddl: CREATE INDEX idx_ckpt_key ON {ks}(META().id) {with}
+  # ---------------- churn: a steady index; ddl_churn adds and drops more here and ALTERs its replica count
+  - name: ix_churn_scalar
+    kind: scalar
+    keyspaces: [churn]
+    ddl: CREATE INDEX ix_churn_scalar ON {ks}(_type, META().id) {with}
+  # ---------------- transaction (deep ._value leaf wrapping, line items, mixed-type amounts)
+  - name: ix_txn_store_start
+    kind: scalar_leaf_value_partitioned
+    ddl: >-
+      CREATE INDEX ix_txn_store_start ON {ks}(storeId, `Transaction`.StartDateTime._value, `Transaction`.Total._value)
+      PARTITION BY HASH(META().id) WHERE _type = "transaction" {with}
+    keyspaces: [mixed, oracle, large]
+  - name: ix_meta_id
+    kind: document_key
+    ddl: CREATE INDEX ix_meta_id ON {ks}(META().id) {with}
+    keyspaces: [mixed, oracle, large]
+  - name: ix_txn_items
+    kind: array_of_object
+    ddl: >-
+      CREATE INDEX ix_txn_items ON {ks}(DISTINCT ARRAY li.itemId FOR li IN `Transaction`.RetailTransaction.LineItem END, storeId)
+      WHERE _type = "transaction" {with}
+  - name: ix_txn_amount_flat
+    kind: flatten_keys_mixed_type
+    ddl: >-
+      CREATE INDEX ix_txn_amount_flat ON {ks}(ALL ARRAY FLATTEN_KEYS(li.SaleReturn.ExtendedAmount._value, li.itemId)
+      FOR li IN `Transaction`.RetailTransaction.LineItem END) WHERE _type = "transaction" {with}
+  - name: ix_txn_bu_total
+    kind: aggregate_pushdown
+    ddl: >-
+      CREATE INDEX ix_txn_bu_total ON {ks}(BusinessUnit.UnitID._value, `Transaction`.Total._value)
+      WHERE _type = "transaction" {with}
+  - name: ix_txn_email_lower
+    kind: functional_lower
+    ddl: >-
+      CREATE INDEX ix_txn_email_lower ON {ks}(LOWER(Customer.EmailAddress._value))
+      WHERE _type = "transaction" {with}
+
+  # ---------------- profile (scalar arrays, array of objects each holding an array, unicode names)
+  - name: ix_prof_email_lower
+    kind: functional_lower_covering
+    ddl: >-
+      CREATE INDEX ix_prof_email_lower ON {ks}(LOWER(userEmail), lastName, firstName)
+      WHERE _type = "profile" {with}
+    keyspaces: [mixed, oracle, large]
+  - name: ix_prof_phones
+    kind: array_of_scalar
+    ddl: >-
+      CREATE INDEX ix_prof_phones ON {ks}(DISTINCT ARRAY p FOR p IN phoneNumbers END)
+      WHERE _type = "profile" {with}
+  - name: ix_prof_msg_tags
+    kind: nested_array_partitioned
+    ddl: >-
+      CREATE INDEX ix_prof_msg_tags ON {ks}(DISTINCT ARRAY (DISTINCT ARRAY t FOR t IN m.tags END) FOR m IN msg END)
+      PARTITION BY HASH(META().id) WHERE _type = "profile" {with}
+  - name: ix_prof_name
+    kind: unicode_collation_order
+    ddl: >-
+      CREATE INDEX ix_prof_name ON {ks}(lastName, firstName) WHERE _type = "profile" {with}
+
+  # ---------------- media_element (boolean partial index, object holding an array, mixed-type id)
+  - name: ix_media_case_live
+    kind: partial_boolean
+    ddl: >-
+      CREATE INDEX ix_media_case_live ON {ks}(caseId, libraryLabel)
+      WHERE _type = "media_element" AND deleted = false {with}
+  - name: ix_media_labels
+    kind: object_containing_array
+    ddl: >-
+      CREATE INDEX ix_media_labels ON {ks}(DISTINCT ARRAY l FOR l IN classification.labels END, classification.confidence)
+      WHERE _type = "media_element" {with}
+  - name: ix_media_extid
+    kind: mixed_type
+    ddl: >-
+      CREATE INDEX ix_media_extid ON {ks}(externalId) WHERE _type = "media_element" {with}
+
+  # ---------------- mobile (array of arrays of objects, longs above 2^53, mixed date formats)
+  - name: ix_mob_attachments
+    kind: array_of_array_of_object
+    ddl: >-
+      CREATE INDEX ix_mob_attachments ON {ks}(DISTINCT ARRAY (DISTINCT ARRAY a.name FOR a IN r END) FOR r IN syncInfo.revisions END)
+      WHERE _type = "mobile" {with}
+  - name: ix_mob_sequence
+    kind: big_integer
+    ddl: >-
+      CREATE INDEX ix_mob_sequence ON {ks}(syncInfo.sequence) WHERE _type = "mobile" {with}
+    keyspaces: [mixed, oracle, large]
+  - name: ix_mob_channel_saved
+    kind: scalar_mixed_date_format
+    ddl: >-
+      CREATE INDEX ix_mob_channel_saved ON {ks}(channel, syncInfo.timeSaved) WHERE _type = "mobile" {with}
+
+  # ---------------- assignedProduct (recursive self nesting, data-keyed objects)
+  - name: ix_asgn_child_status
+    kind: recursive_self_depth1
+    ddl: >-
+      CREATE INDEX ix_asgn_child_status ON {ks}(DISTINCT ARRAY c.status FOR c IN containAssignedProduct END, status)
+      WHERE _type = "assignedProduct" {with}
+  - name: ix_asgn_service_keys
+    kind: object_dynamic_keys
+    ddl: >-
+      CREATE INDEX ix_asgn_service_keys ON {ks}(DISTINCT ARRAY p.name FOR p IN OBJECT_PAIRS(productsByService) END)
+      WHERE _type = "assignedProduct" {with}
+
+  # ---------------- catalogItem (wide and sparse: MISSING handling, a plain supplier index, mixed date formats)
+  - name: ix_cat_warehouse
+    kind: object_dynamic_keys
+    ddl: >-
+      CREATE INDEX ix_cat_warehouse ON {ks}(DISTINCT ARRAY w.name FOR w IN OBJECT_PAIRS(stockByWarehouse) END, category)
+      WHERE _type = "catalogItem" {with}
+  - name: ix_cat_brand_missing
+    kind: include_missing
+    ddl: >-
+      CREATE INDEX ix_cat_brand_missing ON {ks}(brand INCLUDE MISSING, category)
+      WHERE _type = "catalogItem" {with}
+  - name: ix_cat_added_millis
+    kind: functional_date
+    ddl: >-
+      CREATE INDEX ix_cat_added_millis ON {ks}(STR_TO_MILLIS(addedOn)) WHERE _type = "catalogItem" {with}
+  # not an adaptive index (DISTINCT PAIRS(self)): it makes UPDATE STATISTICS sample and sort every nested
+  # sub-object (error 5360, MB-75546) and is costly for the indexer; index the path the query uses instead
+  - name: ix_cat_supplier
+    kind: scalar
+    ddl: >-
+      CREATE INDEX ix_cat_supplier ON {ks}(supplierId) WHERE _type = "catalogItem" {with}
+
+# Primary index only on oracle, the reference side of oracle_check (reached only through USE INDEX). No primary
+# on the workload collections (mixed, large): production guidance is not to have one, and with it the planner
+# picks #primary for META().id lookups (in_doc_keys) over ix_meta_id. A primary scan is a plan violation.
+primary: [oracle]
+
+# Background DDL and index maintenance run by -a ddl_churn while everything else runs.
+ddl_churn:
+  - op: create_drop
+    keyspace: churn
+    ddl: CREATE INDEX {name} ON {ks}(storeId, BusinessUnit.UnitID._value) WHERE _type = "transaction" {with}
+  - op: create_drop
+    keyspace: churn
+    ddl: >-
+      CREATE INDEX {name} ON {ks}(DISTINCT ARRAY p FOR p IN phoneNumbers END, LOWER(userEmail))
+      PARTITION BY HASH(META().id) WHERE _type = "profile" {with}
+  - op: alter_replica
+    keyspace: churn
+    index: ix_churn_scalar
+    counts: [1, 2]
+  - op: update_statistics
+    keyspace: churn
+
+# -a index_lifecycle (see datasets/hybrid/indexes.yml): plasma only, on the small `churn` keyspace (50K documents).
+lifecycle:
+  - kind: plasma
+    keyspaces: [churn]
+    ddl: CREATE INDEX {name} ON {ks}(storeId, BusinessUnit.UnitID._value) WHERE _type = "transaction" {with}
+  - kind: plasma
+    keyspaces: [churn]
+    ddl: >-
+      CREATE INDEX {name} ON {ks}(DISTINCT ARRAY p FOR p IN phoneNumbers END, LOWER(userEmail))
+      PARTITION BY HASH(META().id) WHERE _type = "profile" {with}
+  - kind: plasma
+    keyspaces: [churn]
+    ddl: CREATE INDEX {name} ON {ks}(LOWER(userEmail), lastName, firstName) WHERE _type = "profile" {with}

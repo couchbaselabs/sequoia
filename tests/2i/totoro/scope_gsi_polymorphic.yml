@@ -1,0 +1,85 @@
+---
+# Cluster for test_gsi_polymorphic.yml. The servers block is the one of scope_gsi_totoro_vectors.yml:
+# 12 nodes, 11 in the cluster (data, 2 query from node 5, 5 index from node 7); the 12th starts outside so
+# the test can rebalance it in. Bucket RAM uses the totoro share of the bucket with the same role.
+#   bucket1  polymorphic  PolymorphicDoc, plasma only (~20 indexes + primary on two collections)
+#   bucket2  hybrid       dense + sparse + scalar docs: plasma, composite dense/sparse, BHIVE dense/sparse;
+#                         read-your-writes checkpoints, DDL churn, train_list_wait collection
+#   bucket3  poly_multi   PolymorphicDoc in 10 collections, 5 plasma indexes each
+#   bucket4  bhive_large  5M siftBigANN: BHIVE (partitioned, INCLUDE) and composite vector indexes
+#   bucket5  hybrid       never mutated; flushed, reloaded and compared before/after
+#   bucket6  lifecycle    3 small collections dropped and recreated (collection, scope, bucket), and expiry:
+#                         documents with a TTL; no workload or churn on it
+#   bucket7  shoes        50M siftBigANN (totoro shoes dataset): BHIVE and composite vector indexes, to drive
+#                         the indexer resident ratio down at scale (bucket RAM: totoro's 24% for a 50M shoes bucket)
+# The datasets' scopes/collections are created by query_index_manager setup_collections, not here.
+users:
+  - name: bucket1
+    password: password
+    roles: admin
+    auth_domain: local
+  - name: bucket2
+    password: password
+    roles: admin
+    auth_domain: local
+  - name: bucket3
+    password: password
+    roles: admin
+    auth_domain: local
+  - name: bucket4
+    password: password
+    roles: admin
+    auth_domain: local
+  - name: bucket5
+    password: password
+    roles: admin
+    auth_domain: local
+
+buckets:
+  - name: bucket1
+    ram: 22%
+    eviction: fullEviction
+    storage: magma
+  - name: bucket2
+    ram: 10%
+    eviction: fullEviction
+    storage: magma
+  - name: bucket3
+    ram: 9%
+    eviction: fullEviction
+    storage: magma
+  - name: bucket4
+    ram: 22%
+    eviction: fullEviction
+    storage: magma
+  - name: bucket5
+    ram: 5%
+    eviction: fullEviction
+    storage: magma
+  - name: bucket6
+    ram: 4%
+    eviction: fullEviction
+    storage: magma
+  - name: bucket7
+    ram: 24%
+    eviction: fullEviction
+    storage: magma
+
+servers: # each server tag represents a cluster
+  - name: local
+    count: 12
+    ram: 80%
+    index_ram: 80%
+    index_storage: default
+    services:
+      index: 5
+      index_start: 7
+      query: 2
+      query_start: 5
+    rest_username: Administrator
+    rest_password: password
+    data_path: "/data"
+    index_path: "/data"
+    init_nodes: 11
+    buckets: bucket1, bucket2, bucket3, bucket4, bucket5, bucket6, bucket7
+    users: bucket1, bucket2, bucket3, bucket4, bucket5

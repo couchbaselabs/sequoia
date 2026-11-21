@@ -1,0 +1,55 @@
+# See datasets/polymorphic/queries.yml for the format. Vector queries are approximate: no oracle_check.
+# Every index is used. Where the optimizer may pick between a composite and a BHIVE index with INCLUDE on the
+# same filter, both are allowed. Scalars are sampled (one load range gives one value per field).
+params:
+  dense_qvec:
+    sample: SELECT RAW d.embedding FROM {ks} AS d WHERE d.size IS NOT NULL LIMIT 200
+    default: []
+  size:
+    sample: SELECT DISTINCT RAW d.size FROM {ks} AS d WHERE d.size IS NOT NULL LIMIT 20
+    default: [5]
+  color:
+    sample: SELECT DISTINCT RAW d.color FROM {ks} AS d WHERE d.color IS NOT NULL LIMIT 20
+    default: [Green]
+  brand:
+    sample: SELECT DISTINCT RAW d.brand FROM {ks} AS d WHERE d.brand IS NOT NULL LIMIT 20
+    default: [Nike]
+  nprobe: {choice: [5, 10, 20]}
+
+queries:
+  - id: shoes_bhive_knn
+    weight: 6
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [bhive_shoes_part, bhive_shoes_include, bhive_shoes_include_part]}
+  - id: shoes_bhive_include_knn
+    weight: 4
+    stmt: >-
+      SELECT META(d).id, d.category FROM {ks} AS d WHERE d.country = "USA" AND d.category = "Shoes"
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [bhive_shoes_include_part]}
+  - id: shoes_size_knn
+    weight: 4
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d WHERE d.size = $size
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [cvi_shoes_size, cvi_shoes_size_color, bhive_shoes_include]}
+  - id: shoes_size_color_knn
+    weight: 4
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d WHERE d.size = $size AND d.color = $color
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [cvi_shoes_size_color, cvi_shoes_size, cvi_shoes_color, bhive_shoes_include]}
+  - id: shoes_color_knn
+    weight: 3
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d WHERE d.color = $color
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [cvi_shoes_color, bhive_shoes_include]}
+  - id: shoes_brand_knn
+    weight: 3
+    stmt: >-
+      SELECT META(d).id FROM {ks} AS d WHERE d.brand = $brand
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $dense_qvec, "L2_SQUARED", $nprobe) LIMIT 10
+    expect: {index: [cvi_shoes_brand_part, bhive_shoes_include]}

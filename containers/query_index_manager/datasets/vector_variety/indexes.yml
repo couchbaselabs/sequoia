@@ -1,0 +1,53 @@
+# Not scored for recall: see dataset.yml. Every index is reached through USE INDEX in queries.yml.
+indexes:
+  # ---------------- docs: quantizations and distances
+  - name: bhive_var_rabitq
+    kind: bhive_rabitq_dot
+    keyspaces: [docs]
+    ddl: CREATE VECTOR INDEX bhive_var_rabitq ON {ks}(embedding VECTOR) {with}
+    with: {dimension: 128, description: "IVF1000,RaBitQ", similarity: DOT}
+  - name: bhive_var_pq64
+    kind: bhive_pq64x8_l2_partitioned
+    keyspaces: [docs]
+    ddl: CREATE VECTOR INDEX bhive_var_pq64 ON {ks}(embedding VECTOR) PARTITION BY HASH(META().id) {with}
+    with: {dimension: 128, description: "IVF,PQ64x8", similarity: L2, num_partition: 4}
+  - name: cvi_var_pq8
+    kind: composite_pq8x8_euclidean_squared
+    keyspaces: [docs]
+    ddl: CREATE INDEX cvi_var_pq8 ON {ks}(size, embedding VECTOR) {with}
+    with: {dimension: 128, description: "IVF,PQ8x8", similarity: EUCLIDEAN_SQUARED}
+  - name: cvi_var_sq4_cosine
+    kind: composite_sq4_cosine
+    keyspaces: [docs]
+    ddl: CREATE INDEX cvi_var_sq4_cosine ON {ks}(type, embedding VECTOR) {with}
+    with: {dimension: 128, description: "IVF1000,SQ4", similarity: COSINE}
+  - name: svi_var_ivf1000
+    kind: composite_sparse_ivf1000
+    keyspaces: [docs]
+    ddl: CREATE INDEX svi_var_ivf1000 ON {ks}(size, sparse SPARSE VECTOR) {with}
+    with: {description: IVF1000, similarity: DOT}
+  # ---------------- b64: base64-encoded vectors
+  - name: cvi_var_b64
+    kind: composite_base64
+    keyspaces: [b64]
+    ddl: CREATE INDEX cvi_var_b64 ON {ks}(size, DECODE_VECTOR(embedding, false) VECTOR) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+  - name: bhive_var_b64
+    kind: bhive_base64
+    keyspaces: [b64]
+    ddl: CREATE VECTOR INDEX bhive_var_b64 ON {ks}(DECODE_VECTOR(embedding, false) VECTOR) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2_SQUARED}
+  # ---------------- xattr: vectors in an extended attribute
+  - name: cvi_var_xattr
+    kind: composite_xattrs
+    keyspaces: [xattr]
+    ddl: CREATE INDEX cvi_var_xattr ON {ks}(META().xattrs.vectors VECTOR) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2}
+  - name: bhive_var_xattr
+    kind: bhive_xattrs
+    keyspaces: [xattr]
+    ddl: CREATE VECTOR INDEX bhive_var_xattr ON {ks}(META().xattrs.vectors VECTOR) {with}
+    with: {dimension: 128, description: "IVF,SQ8", similarity: L2}
+
+primary: []
+ddl_churn: []

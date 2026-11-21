@@ -1,0 +1,76 @@
+# Every case names `rows` [lo, hi): the base rows its ground truth covers, i.e. the rows its filter selects
+# (DocLoader gives each worker range the scalars of the step range it starts in, and splits workers at the step
+# boundaries, so a filter selects whole ranges). recall_check first counts what the filter selects
+# (`count_where`, or the whole collection) and fails the case if that is not hi - lo documents.
+# recall_check on hyb.docs: MS MARCO record i is sparse row i of collection.vecs and dense row i of bigann_base,
+# key msmarco-<i>, id field i (until KV churn rotates the rows: bucket2 only before its churn starts; bucket5 is
+# never mutated). queries.dev.csr comes from the query_manager image, dense ground truth from bigann_gnd. Sparse
+# ground truth is always computed (recall_groundtruth) from collection.vecs, the file the loader reads: the
+# query_manager .gt files (base_small.dev.gt, base_1M.dev.gt) are for other row sets (a brute force over
+# bucket5's size=5 rows agreed with base_small.dev.gt on 46% of the top 10). Which cases fit which bucket: --cases.
+# Recall is scored on one BHIVE and one composite index per vector type, configured the way test_gsi_totoro.yml
+# validates recall: dense BHIVE IVF1000,SQ8 with 8 partitions (nprobe 50 unfiltered), dense composite IVF,SQ8
+# (nprobe by filter ratio), sparse nprobe 100 with LIMIT 100 (the true top 10 within the 100 results), sparse
+# BHIVE IVF1000 with 8 partitions and topNScan 400. The other vector indexes are not scored.
+#   bucket2 (rows 0..1M):   sparse_bhive_all, sparse_composite_size5, dense_bhive_part_all
+#   bucket5 (rows 0..300k): sparse_composite_size5 (size 5 = rows 0..100k) and the b5_* cases
+# `groundtruth: computed`: recall_groundtruth computes it once from the base files (`rows` = the base rows the
+# filter selects, `vector` dense L2 / sparse DOT).
+k: 10
+nprobe: 100                    # sparse, as totoro (msmarco_sparse_vectors --nprobe 100)
+cases:
+  - id: sparse_bhive_all
+    rows: [0, 1000000]
+    query_file: /queries.dev.csr          # 6980 sparse queries
+    groundtruth: computed                 # top 10 over rows 0..1M of collection.vecs
+    vector: sparse
+    stmt: >-
+      SELECT d.id FROM {ks} AS d USE INDEX (bhive_hyb_sparse USING GSI)
+      ORDER BY SPARSE_VECTOR_DISTANCE(d.sparse, $qvec, $nprobe, 400) LIMIT 100
+  - id: sparse_composite_size5
+    rows: [0, 100000]
+    count_where: d.size = 5
+    query_file: /queries.dev.csr
+    groundtruth: computed                 # top 10 over rows 0..100k of collection.vecs
+    vector: sparse
+    stmt: >-
+      SELECT d.id FROM {ks} AS d USE INDEX (svi_hyb_sparse USING GSI) WHERE d.size = 5
+      ORDER BY SPARSE_VECTOR_DISTANCE(d.sparse, $qvec, $nprobe) LIMIT 100
+  - id: dense_bhive_part_all
+    nprobe: 50
+    rows: [0, 1000000]
+    query_file: /gnd/bigann_query.bvecs
+    groundtruth: /gnd/idx_1M.ivecs
+    k: 100
+    stmt: >-
+      SELECT d.id FROM {ks} AS d USE INDEX (bhive_hyb_dense_part USING GSI)
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $qvec, "L2_SQUARED", $nprobe) LIMIT 100
+  - id: b5_dense_bhive_part_all
+    nprobe: 50
+    groundtruth: computed
+    vector: dense
+    rows: [0, 300000]
+    query_file: /gnd/bigann_query.bvecs
+    k: 100
+    stmt: >-
+      SELECT d.id FROM {ks} AS d USE INDEX (bhive_hyb_dense_part USING GSI)
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $qvec, "L2_SQUARED", $nprobe) LIMIT 100
+  - id: b5_dense_composite_size5
+    nprobe: 85                 # filter ratio 100k / 300k (totoro calculate_nprobe)
+    count_where: d.size = 5
+    groundtruth: computed
+    vector: dense
+    rows: [0, 100000]
+    query_file: /gnd/bigann_query.bvecs
+    k: 100
+    stmt: >-
+      SELECT d.id FROM {ks} AS d USE INDEX (cvi_hyb_dense USING GSI) WHERE d.size = 5
+      ORDER BY APPROX_VECTOR_DISTANCE(d.embedding, $qvec, "L2_SQUARED", $nprobe) LIMIT 100
+  - id: b5_sparse_bhive_all
+    groundtruth: computed
+    vector: sparse
+    rows: [0, 300000]
+    query_file: /queries.dev.csr
+    stmt: >-
+      SELECT d.id FROM {ks} AS d USE INDEX (bhive_hyb_sparse USING GSI)
+      ORDER BY SPARSE_VECTOR_DISTANCE(d.sparse, $qvec, $nprobe, 400) LIMIT 100
