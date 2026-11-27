@@ -666,6 +666,10 @@
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 3}}, cbcontbk"
   expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
+  expect_error: true
 
 # Wait for some time
 -
@@ -697,6 +701,10 @@
 -
   template: kill_process
   args: "{{.Orchestrator}}, cbcontbk"
+  expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
   expect_error: true
 
 # Wait for some time
@@ -741,6 +749,10 @@
 -
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 3}}, cbcontbk"
+  expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
   expect_error: true
 
 # Wait for a while before checking rebalance status
@@ -791,6 +803,10 @@
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 3}}, cbcontbk"
   expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
+  expect_error: true
 
 # Wait for a while before checking rebalance status
 -
@@ -840,6 +856,10 @@
 -
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 3}}, cbcontbk"
+  expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
   expect_error: true
 
 # Wait for a while before checking rebalance status
@@ -894,6 +914,10 @@
 -
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 3}}, cbcontbk"
+  expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
   expect_error: true
 
 # Wait for a while before checking rebalance status
@@ -2621,6 +2645,10 @@
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 0}}, cbcontbk"
   expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
+  expect_error: true
 
 # Wait before restore
 -
@@ -2639,6 +2667,10 @@
 -
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 0}}, cbcontbk"
+  expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
   expect_error: true
 
 # Wait before restore
@@ -2685,6 +2717,10 @@
 -
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 0}}, cbcontbk"
+  expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
   expect_error: true
 
 # Wait for some time and then retry cbcontbk with resume
@@ -2737,6 +2773,10 @@
 -
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 0}}, cbcontbk"
+  expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
   expect_error: true
 
 # Wait for some time and then retry cbcontbk with purge
@@ -5390,6 +5430,10 @@
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 0}}, cbcontbk"
   expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
+  expect_error: true
 
 # Wait before restore
 -
@@ -5408,6 +5452,10 @@
 -
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 0}}, cbcontbk"
+  expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
   expect_error: true
 
 # Wait before restore
@@ -5454,6 +5502,10 @@
 -
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 0}}, cbcontbk"
+  expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
   expect_error: true
 
 # Wait for some time and then retry cbcontbk with resume
@@ -5506,6 +5558,10 @@
 -
   template: kill_process
   args: "{{.Nodes | .Service `kv` | net 0}}, cbcontbk"
+  expect_error: true
+-
+  template: kill_process
+  args: "{{.Nodes | .Service `arbiter` | net 0}}, cbcontbk"
   expect_error: true
 
 # Wait for some time and then retry cbcontbk with purge
