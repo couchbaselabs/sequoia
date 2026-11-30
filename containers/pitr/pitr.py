@@ -139,11 +139,11 @@ def run_pitr(ssh_host, ssh_user, ssh_password, cluster_ip, rest_user, rest_passw
 def main():
     parser = argparse.ArgumentParser(description='Point in time recovery to n timestamps')
     parser.add_argument('--num_timestamps', type=int, help='Number of timestamps to recover to')
-    parser.add_argument('--mode', choices=['random', 'sequential', 'non-sequential', 'latest-n', 'first-n', 'everything'],
+    parser.add_argument('--mode', choices=['random', 'sequential', 'non-sequential', 'latest-n', 'first-n', 'end'],
                         default='random', help='Timestamp selection mode: random (n random), '
                         'sequential (n random sorted ascending), non-sequential (n random sorted descending), '
                         'latest-n (n most recent descending), first-n (n earliest ascending), '
-                        'everything (single restore with -T everything; num_timestamps not needed)')
+                        'end (single restore with -T end; num_timestamps not needed)')
     parser.add_argument('--ssh-host', required=True, help='SSH host IP to run cbcontbk on')
     parser.add_argument('--ssh-user', required=True, help='SSH username')
     parser.add_argument('--ssh-password', required=True, help='SSH password')
@@ -168,8 +168,8 @@ def main():
         print(f"Error: --obj-staging-dir is required when storage-type is {args.storage_type}", file=sys.stderr)
         sys.exit(1)
 
-    if args.mode == "everything":
-        selected_ts = ["everything"]
+    if args.mode == "end":
+        selected_ts = ["end"]
     else:
         if args.num_timestamps is None or args.num_timestamps <= 0:
             print("Error: num_timestamps must be a positive integer", file=sys.stderr)
