@@ -1400,10 +1400,10 @@
   command: "120"
   wait: true
 
-# Restore to everything
+# Restore to end
 -
   image: sequoiatools/pitr
-  command: --mode everything --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --mode end --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Enable continuous backup again after restore
@@ -2019,10 +2019,10 @@
   command: "120"
   wait: true
 
-# Restore to everything
+# Restore to end
 -
   image: sequoiatools/pitr
-  command: --mode everything --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --mode end --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Enable continuous backup again after restore
@@ -2863,10 +2863,10 @@
   command: "120"
   wait: true
 
-# Restore to everything
+# Restore to end
 -
   image: sequoiatools/pitr
-  command: --mode everything --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --mode end --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 -
@@ -4185,10 +4185,10 @@
   command: "120"
   wait: true
 
-# Restore to everything
+# Restore to end
 -
   image: sequoiatools/pitr
-  command: --mode everything --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --mode end --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Enable continuous backup again after restore
@@ -4804,10 +4804,10 @@
   command: "120"
   wait: true
 
-# Restore to everything
+# Restore to end
 -
   image: sequoiatools/pitr
-  command: --mode everything --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --mode end --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 # Enable continuous backup again after restore
@@ -5648,10 +5648,10 @@
   command: "120"
   wait: true
 
-# Restore to everything
+# Restore to end
 -
   image: sequoiatools/pitr
-  command: --mode everything --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
+  command: --mode end --ssh-host {{.Nodes | .Service `arbiter` | net 0}} --ssh-user {{.SSHUsername}} --ssh-password {{.SSHPassword}} --cluster-ip {{.Orchestrator}} --rest-user {{.RestUsername}} --rest-password {{.RestPassword}} --archive gs://backup-restore-system-test/backups --repo systemtest --cont-backup-location gs://continuous-backup-system-test/systemtest/ --threads 8 --tmp-dir /data/tmp --storage-type gcp --obj-staging-dir /data/gcp --force-updates
   wait: true
 
 -
