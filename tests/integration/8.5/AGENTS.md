@@ -79,10 +79,10 @@ All 6 nodes are data-only. REST credentials match the local cluster (`Administra
 | 6 | `bucket6` | 4% | magma | — | 2 GB | 86400 | GSI + FTS indexes |
 | 7 | `bucket7` | 4% | magma | — | 2 GB | 86400 | Sync Gateway source; GSI + FTS indexes |
 | 8 | `bucket8` | 4% | magma | — | 2 GB | 86400 | CCV enabled; XDCR source → remote bucket 2; Collections CRUD |
-| 9 | `bucket9` | 4% | magma | — | 2 GB | 86400 | CCV enabled; XDCR source → remote bucket 3; Collections CRUD |
+| 9 | `bucket9` | 4% | magma | — | 2 GB | 86400 | CCV enabled; XDCR source → remote bucket 3; Collections CRUD; sparse + sparse BHive indexes on `_default._default` (MB-76122) |
 | 10 | `bucket10` | 5% | couchstore | — | — | — | Composite + vector (L2) indexes; SIFT embeddings; throttle 5000/5000 |
 | 11 | `bucket11` | 4% | magma | — | 2 GB | 86400 | BHive + scalar indexes; SIFT embeddings |
-| 12 | `bucket12` | 4% | — | — | — | — | Ephemeral (`nruEviction`); throttle 2000/2000; no encryption |
+| 12 | `bucket12` | 4% | — | — | — | — | Ephemeral (`nruEviction`); scalar GSI + N1QL only, **no vector indexes** (MB-76122); throttle 2000/2000; no encryption |
 
 All local buckets (except `bucket10`, `bucket12`) use `fullEviction`. Encryption at rest is enabled on buckets 0–9 with DEK rotation (every 50 ops, lifetime 100). `bucket11` and `bucket12` have no encryption configured.
 
@@ -221,6 +221,9 @@ A 60-second sleep follows to allow conflict-logging collections to initialize.
 | — | magmaloader | bucket11 | 100,000 | Hotel, `--all_coll true` |
 | — | siftloader | bucket10 | 100,000 | SIFT vectors (128-dim, L2) |
 | — | siftloader | bucket11 | 100,000 | SIFT vectors (128-dim, L2) |
+| — | magmaloader | bucket9 | 100,000 | Hotel, `_default._default` only (keys `doc` + 17 digits) |
+| — | vectorloader | bucket9 | 100,000 | Sparse embeddings (`embedding` field, sub-doc upsert) into `_default._default` |
+| — | magmaloader | bucket12 | 100,000 | Hotel, `--all_coll true` (ephemeral) |
 
 ### Phase 6 — Index Creation
 
@@ -228,11 +231,20 @@ A 60-second sleep follows to allow conflict-logging collections to initialize.
 - 6 composite/vector indexes (deferred, max replicas 1, 128-dim L2, skip default collection: false)
 - 13 scalar secondary indexes
 
+**GSI Sparse Vector Indexes on bucket9:**
+- 4 sparse vector indexes + 2 sparse BHive indexes (max replicas 1), pinned with `--use_custom_keyspace _default._default` because bucket9's 700 `scope_*` collections hold no embeddings. Query workloads are pinned the same way with `--keyspace_list`.
+- No `item_count_check` on bucket9: pillowfight writes plain JSON docs into `_default._default`, so `count(*)` never matches indexes led by a Hotel field.
+
 **GSI BHive + Secondary Indexes on bucket11:**
 - 4 BHive indexes (deferred, max replicas 1, 128-dim L2)
 - 13 scalar secondary indexes
 
-Both sets are built in parallel after creation. Wait for index build to complete using `wait_for_idx_build_complete`.
+**GSI Secondary Indexes on bucket12 (ephemeral):**
+- 13 scalar secondary indexes only. Never create vector indexes on an ephemeral bucket: index training samples documents with KV range scans, which ephemeral buckets do not support, so training fails with `ErrTraining ... qualifying/valid vectors (0)` (MB-76122).
+
+Deferred indexes on buckets 9–12 are built after creation (the sparse and bucket12 scalar creates defer each index at random, so they need the build step too). Wait for index build to complete using `wait_for_idx_build_complete`.
+
+**First run after the MB-76122 change:** the bucket9 Hotel + sparse embedding loads are DoOnce. A CONTINUE / skip-setup run on a cluster set up before this change has no sparse data in bucket9, and its sparse indexes fail training with 0 vectors. Use a fresh setup, or run the two bucket9 loaders once by hand.
 
 ### Phase 7 — Background Workloads (async, long-running)
 
@@ -264,13 +276,14 @@ After starting workloads: sleep 600 s.
 | Analytics setup | `analytics_setup` section from `tests/analytics/cheshirecat/test_analytics_integration_scale3.yml` | — |
 | N1QL UDFs | Create 10 UDFs per scope on buckets 4–7 | yes |
 | GSI indexes | Create indexes on buckets 5–7 (`scale × 1` per bucket) | yes |
-| Deferred index build | Build on buckets 5–7, 10, 11 | yes |
+| Deferred index build | Build on buckets 5–7, 9–12 | yes |
 | Wait for index build | `wait_for_idx_build_complete` on `ActiveIndexNode 0` | yes |
 | FTS indexes | Create on buckets 4–7 (various partition maps), 300 s sleep between each | yes |
 | Sync Gateway | SGW test via `sequoiatools/sgw` (async) | no |
 | Incremental catapult | Buckets 4–7: CRUD with expiry, lazy load every 300 s | async |
 | N1QL query workloads | QueryApp on buckets 4–7 (NOT_BOUNDED and REQUEST_PLUS) | async |
-| Vector query workloads | query_manager on bucket10 (N1QL + vectors) and bucket11 (BHive) | async |
+| Vector query workloads | query_manager on bucket10 (N1QL + dense vectors), bucket11 (BHive) and bucket9 (sparse + sparse BHive) | async |
+| Ephemeral query workload | query_manager `hotel` (scalar) template on bucket12 | async |
 | FTS query workloads | Run queries and flex queries on buckets 4, 5 | async |
 | Sleep 600 s | — | yes |
 | Swap rebalance | `InActiveNode` in, `ActiveDataNode 2` out | yes |
@@ -321,8 +334,8 @@ After starting workloads: sleep 600 s.
 | Stop background containers | rm: `collection_crud1`, `collection_crud2`, catapult ops 1 & 2 (all buckets), `txn` | client op |
 | Sleep 1200 s | Allow final convergence | — |
 | XDCR item count validation | Validate bucket4→remote-bucket1, bucket8→remote-bucket2, bucket9→remote-bucket3 | `xdcrmanager` |
-| GSI item count check | buckets 4–7, sample size `scale × 10` | `indexmanager` |
-| Drop GSI indexes | buckets 4–9 | `indexmanager` |
+| GSI item count check | buckets 4–7 and 12, sample size `scale × 10` (not bucket9: pillowfight docs in `_default` skew `count(*)`) | `indexmanager` |
+| Drop GSI indexes | buckets 4–12 | `indexmanager` |
 | FTS item count check | `default` bucket, verify timeout 2400 s | `ftsindexmanager` |
 | Sleep 600 s | — | — |
 | Drop FTS indexes | buckets 4–7, 600 s sleep between each | `ftsindexmanager` |
@@ -371,7 +384,7 @@ Use `-scale N` to multiply doc counts, scope/collection counts, and rate limits 
 - **2 nodes held inactive** at start (`init_nodes: 29` out of 31) for use as rebalance-in targets throughout the test.
 - **Conflict logging** is enabled on all XDCR replications, routing conflict logs to specific scopes/collections on the remote cluster.
 - **Cross-cluster versioning (CCV)** is enabled on 4 local and 4 remote buckets before XDCR starts.
-- **Vector search** is exercised on two dedicated buckets (10 and 11): bucket10 uses composite L2 indexes, bucket11 uses BHive indexes.
+- **Vector search** is exercised on buckets 9, 10 and 11: bucket10 uses composite L2 indexes, bucket11 uses BHive indexes. Sparse vector indexes live on bucket9 (magma, `_default._default`); bucket12 (ephemeral) gets no vector indexes (MB-76122).
 - **Most buckets use Magma** storage with history retention enabled (bytes + seconds bounds vary by bucket). `bucket10` uses couchstore; `bucket12` is ephemeral.
 - **Continuous backup** is enabled on `WAREHOUSE` (interval 15 min, retention period 200, location `/mnt/nfs_data/test_longevity_continuous_backup`).
 - **Operational backup repo** (`systemtestbackup`) is created at `/mnt/nfs_data/test_longevity_backup`; timestamps of topology events are recorded to `/mnt/nfs_data/timestamps.txt` on the backup node throughout the test.

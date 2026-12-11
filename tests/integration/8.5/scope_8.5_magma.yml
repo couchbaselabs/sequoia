@@ -257,6 +257,9 @@ buckets:
       historyretentionseconds: 86400
       enablehistoryretentionbydefault: 1
 
+  # Keep bucket12 ephemeral: it is the only ephemeral bucket in the longevity run.
+  # Do not create vector indexes on it: vector index training samples documents with
+  # KV range scans, which ephemeral buckets do not support (MB-76122). Sparse vectors live on bucket9 (magma).
   -
       name: bucket12
       ram: 4%
