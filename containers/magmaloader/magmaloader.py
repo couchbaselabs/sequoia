@@ -40,6 +40,9 @@ class MagmaLoader:
         self.indexer_port = 9102
         self.protocol = "http"
         self.skip_default = False
+        self.scope_filter = []
+        self.collection_filter = []
+        self.parallel = 10
         self.doc_template = "Hotel"
         self.mutations_mode = False
         self.delete_mode = False
@@ -58,6 +61,7 @@ class MagmaLoader:
         usage = '''%prog -n hostname(connection string) -u username -p password -b bucket -s scope_name -c collection_name
                     -pc percentage_create -pc percentage_delete -pu percentage_update -pd percentage_delete -kp key_prefix
                     --start start_num --end end_num --srv True/False --ops_rate ops_rate --all_coll True/False
+                    --scopes scope_names --collections collection_names --parallel loaders_at_once
                 '''
         parser = argparse.ArgumentParser()
         parser.add_argument("--host", dest="host", help="connection string/server IP")
@@ -79,6 +83,16 @@ class MagmaLoader:
         parser.add_argument("--all_coll", dest="all_coll", help="True if data to be loaded on all collections", default="false")
         parser.add_argument("--srv", dest="srv", help="Set to true if host is SRV", default="false")
         parser.add_argument("--tls", dest="tls", help="Set to true if host is SRV", default="false")
+        parser.add_argument("--scopes", dest="scopes", default=None,
+                            help="Comma separated scope names (e.g. 'scope-00,scope-10'). Loads every collection of these scopes, "
+                                 "read from the bucket like --all_coll. Combine with --collections to narrow it. "
+                                 "Each scope must exist in the bucket")
+        parser.add_argument("--collections", dest="collections", default=None,
+                            help="Comma separated collection names (e.g. 'coll-00,coll-05'). Loads these collections of every "
+                                 "scope (or of the --scopes ones), read from the bucket like --all_coll. "
+                                 "Each collection must exist in at least one of those scopes")
+        parser.add_argument("--parallel", dest="parallel", default=10, type=int,
+                            help="How many collections are loaded at once (one Java loader each), default=10")
         parser.add_argument("--skip_default", dest="skip_default", help="True if dataload needs to be skipped on default collection",
                             default="false")
         parser.add_argument("--sift_path", dest="sift_path", help="dataset path", default=None)
@@ -148,6 +162,12 @@ class MagmaLoader:
         self.key_prefix = args.key_prefix
         self.all_coll = True if args.all_coll.lower() == 'true' else False
         self.skip_default = True if args.skip_default.lower() == 'true' else False
+        self.scope_filter = self.split_filter(args.scopes)
+        self.collection_filter = self.split_filter(args.collections)
+        self.parallel = args.parallel
+        if self.parallel < 1:
+            self.log.error("--parallel must be at least 1")
+            exit(1)
         self.ops_rate = 40000 if not args.ops_rate else int(args.ops_rate)
         if self.tls:
             self.port = 18091
@@ -176,6 +196,48 @@ class MagmaLoader:
                         break
         else:
             self.load_data_till_rr()
+
+    @staticmethod
+    def split_filter(value):
+        """Turns 'a, b,' into ['a', 'b']; None or '' gives []"""
+        if not value:
+            return []
+        return [item.strip() for item in value.split(",") if item.strip()]
+
+    def get_target_collections(self, bucket_name):
+        """
+        The collections to load, as {scope: [collection, ...]}.
+        --all_coll, --scopes or --collections read the bucket's collections and keep the named ones;
+        otherwise it is the one --scope/--collection pair. Scopes and collections are sorted by name, so two
+        runs with the same arguments load the same collections in the same order.
+        """
+        if not (self.all_coll or self.scope_filter or self.collection_filter):
+            if not self.scope or not self.collection:
+                raise ValueError("Scope and collection must be provided when not using --all_coll, --scopes or --collections")
+            return {self.scope: [self.collection]}
+        bucket_colls = self.get_all_collections(bucket_name)
+        # A name that is not in the bucket is an error: loading less than asked for must not pass quietly.
+        missing_scopes = [scope for scope in self.scope_filter if scope not in bucket_colls]
+        if missing_scopes:
+            raise ValueError(f"--scopes: bucket {bucket_name} has no scope {', '.join(missing_scopes)}")
+        scope_coll_map = {}
+        for scope, coll_list in sorted(bucket_colls.items()):
+            if self.scope_filter and scope not in self.scope_filter:
+                continue
+            colls = sorted(coll for coll in coll_list
+                           if not self.collection_filter or coll in self.collection_filter)
+            if colls:
+                scope_coll_map[scope] = colls
+        found = {coll for colls in scope_coll_map.values() for coll in colls}
+        missing_colls = [coll for coll in self.collection_filter if coll not in found]
+        if missing_colls:
+            raise ValueError(f"--collections: no selected scope of bucket {bucket_name} has collection "
+                             f"{', '.join(missing_colls)}")
+        total = len([coll for colls in scope_coll_map.values() for coll in colls])
+        if total == 0:
+            raise ValueError(f"No collection of bucket {bucket_name} to load")
+        self.log.info(f"Loading {total} collections in {len(scope_coll_map)} scopes of bucket {bucket_name}")
+        return scope_coll_map
 
     def get_all_collections(self, bucket_name):
         if self.srv:
@@ -356,24 +418,19 @@ class MagmaLoader:
         self.bucket_name = bucket_name
         if random_key_prefix:
             self.key_prefix = ''.join(random.choices(ascii_letters + digits, k=10))
-        
-        if self.all_coll:
-            scope_coll_map = self.get_all_collections(self.bucket_name)
-        else:
-            if not self.scope or not self.collection:
-                raise ValueError("Scope and collection must be provided when not using all_coll mode")
-            scope_coll_map = {self.scope: [self.collection]}
+
+        scope_coll_map = self.get_target_collections(self.bucket_name)
 
         commands = self.get_commands(scope_coll_map, random_key_prefix)
-        
+
         self.log.info(f"Generated {len(commands)} commands to execute")
         for i, cmd in enumerate(commands):
             self.log.info(f"Command {i+1}: {cmd}")
-        
-        # Execute commands in parallel using a ThreadPoolExecutor
-        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+
+        # Execute commands in parallel using a ThreadPoolExecutor, --parallel at a time
+        with concurrent.futures.ThreadPoolExecutor(max_workers=self.parallel) as executor:
             futures = [executor.submit(self.run_command, cmd) for cmd in commands]
-            
+
             # Use as_completed to handle exceptions immediately
             for future in concurrent.futures.as_completed(futures):
                 try:
@@ -386,10 +443,7 @@ class MagmaLoader:
         self.bucket_name = bucket_name
         if random_key_prefix:
             self.key_prefix = ''.join(random.choices(ascii_letters + digits, k=10))
-        if self.all_coll:
-            scope_coll_map = self.get_all_collections(self.bucket_name)
-        else:
-            scope_coll_map = {self.scope: [self.collection]}
+        scope_coll_map = self.get_target_collections(self.bucket_name)
         for scope in scope_coll_map:
             if scope == '_system':
                 continue
@@ -441,12 +495,7 @@ class MagmaLoader:
         self.bucket_name = bucket_name
         if random_key_prefix:
             self.key_prefix = ''.join(random.choices(ascii_letters + digits, k=10))
-        if self.all_coll:
-            scope_coll_map = self.get_all_collections(self.bucket_name)
-        else:
-            if not self.scope or not self.collection:
-                raise ValueError("Scope and collection must be provided when not using all_coll mode")
-            scope_coll_map = {self.scope: [self.collection]}
+        scope_coll_map = self.get_target_collections(self.bucket_name)
 
         has_dense = self.sift_file_path is not None
 
